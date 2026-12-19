@@ -2,10 +2,10 @@
 
 Model, parameter sets and test data of the paper
 
-> R. Teodorescu, N. A. Weinreich, M. B. Bilgin, W. Prochazka, F. Pichler, *Multi-timescale thermal Doyle–Fuller–Newman model of
-> LiFePO₄ 4680 cells for dynamic loads from milliseconds to hours*, manuscript for the Journal of The Electrochemical Society (2026).
+> R. Teodorescu, N. A. Weinreich, M. B. Bilgin, W. Prochazka, F. Pichler, *Multi-Timescale Thermal Doyle–Fuller–Newman Model of
+> LiFePO₄ 4680 Cells for Dynamic Loads from Milliseconds to Hours*, arXiv:2612.28995 (2026); manuscript for the Journal of The Electrochemical Society.
 
-**Preprint:** arXiv link to be added.
+**Preprint:** [arXiv:2612.28995](https://arxiv.org/abs/2612.28995).
 
 **Cell:** BYD FC4680 LFP/graphite, 15 A h, the cell of the parameterisation paper in this repository
 ([arXiv:2611.01938](https://arxiv.org/abs/2611.01938)).
