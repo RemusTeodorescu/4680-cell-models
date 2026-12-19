@@ -8,7 +8,7 @@ instructions.
 |---|---|---|
 | Parameterisation of NMC and LFP 4680 cells for electrochemical and thermal modelling | submitted; preprint on arXiv | [`Parameterisation-of-NMC-and-LFP-4680-cells/`](Parameterisation-of-NMC-and-LFP-4680-cells/) |
 | Parameter sets and bench data for NMC and LFP 4680 cylindrical lithium-ion cells (dataset for a FAIR² Data Article) | in preparation | [`Dataset-Parameter-sets-and-bench-data-for-NMC-and-LFP-4680-cells/`](Dataset-Parameter-sets-and-bench-data-for-NMC-and-LFP-4680-cells/) |
-| Multi-timescale thermal Doyle–Fuller–Newman model of LiFePO₄ 4680 cells for dynamic loads from milliseconds to hours | in preparation | [`Multi-timescale-thermal-DFN-of-LFP-4680-cells/`](Multi-timescale-thermal-DFN-of-LFP-4680-cells/) |
+| Multi-Timescale Thermal Doyle–Fuller–Newman Model of LiFePO₄ 4680 Cells for Dynamic Loads from Milliseconds to Hours | preprint [arXiv:2612.28995](https://arxiv.org/abs/2612.28995); manuscript for J. Electrochem. Soc. | branch [`Multi-timescale-thermal-DFN-of-LFP-4680-cells`](https://github.com/RemusTeodorescu/4680-cell-models/tree/Multi-timescale-thermal-DFN-of-LFP-4680-cells/Multi-timescale-thermal-DFN-of-LFP-4680-cells) |
 
 ## Licence
 
