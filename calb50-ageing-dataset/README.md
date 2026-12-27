@@ -1,6 +1,6 @@
 # CALB 50 Ah ageing dataset: fast charging with constant current and with current pulses
 
-Cleaned ageing data of **16 prismatic lithium-ion cells (CALB L148N50B, NMC/graphite, 50 Ah)** cycled at AAU Energy, Aalborg University, between September 2023 and February 2025, within the Villum Investigator project Smart Battery (no. 222860). All cells were fast charged at the same mean current (about 100 A, 2C). They differ in **how** they were charged: with constant current, or with current pulses of 0.1 to 5 Hz. Each cell was discharged with a WLTP drive cycle. Every 50 or 100 cycles a reference test measured the capacity, full 0.5C charge and discharge curves and pulse resistances at five states of charge.
+Cleaned ageing data of **16 prismatic lithium-ion cells (CALB L148N50B, NMC/graphite, 50 Ah)** cycled at AAU Energy, Aalborg University, between September 2023 and February 2025, within the Villum Investigator project Smart Battery (no. 222860). All cells were fast charged with a programmed mean current of 100 A (2C); the measured mean was 79 to 100 A (Section 1). They differ in **how** they were charged: with constant current, or with current pulses of 0.1 to 5 Hz. Each cell was discharged with a WLTP drive cycle. Every 50 or 100 cycles a reference test measured the capacity, full 0.5C charge and discharge curves and pulse resistances at five states of charge.
 
 The data come with every step of the test history, the fast charge of every ageing cycle, flags for a channel fault that affected many discharges, and the code that builds the dataset from the cycler exports.
 
@@ -32,8 +32,9 @@ The data come with every step of the test history, the fast charge of every agei
 | C32 | 3 | pulses 111 A, 0.1 Hz | 9 s on, 1 s off | 52 | 14 | 49.7 → 27.1 | 2,596 |
 
 - **Pairs.** The cells come in pairs with the same charging; the two cells of a pair have their pulse tests at odd (10, 30, 50, 70, 90 %) and even (20, 40, 60, 80, 100 %) states of charge.
-- **Group 2** (C17 to C24): pulses of 200 A with 50 % duty (mean 100 A), started 27 September 2023, reference test every 100 ageing cycles.
-- **Group 3** (C25 to C32): pulses of 125 A at 80 % duty or 111 A at 90 % duty (mean 100 A), started 12 January 2024, reference test every 50 ageing cycles.
+- **Group 2** (C17 to C24): pulses of 200 A with 50 % duty (programmed mean 100 A), started 27 September 2023, reference test every 100 ageing cycles.
+- **Group 3** (C25 to C32): pulses of 125 A at 80 % duty or 111 A at 90 % duty (programmed mean 100 A), started 12 January 2024, reference test every 50 ageing cycles.
+- **Measured mean current of the fast charge** (charge divided by time, median over the cycles): 100 A for constant current and for 200 A pulses at 0.1 Hz; 99 A for 125 A and 111 A pulses at 0.1 Hz; 96 A for 200 A at 1 Hz; 91 A for 125 A at 1 Hz; 84 A for 125 A at 2 Hz; 79 to 80 A for 200 A at 5 Hz. The faster the pulses, the lower the mean current, so pulse frequency and charging rate are not independent in these tests.
 - **Pulse shapes** were measured from the 0.1 s records (`cells.csv`). For C27/C28 and C31/C32 they differ from the written test plan, which gave 0.2 Hz and 2 Hz; the measured values are used here.
 - **Precondition tests** (September 2023, 25 °C) of the new cells C17 to C24 are included.
 
