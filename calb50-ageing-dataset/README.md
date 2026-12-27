@@ -1,6 +1,6 @@
 # CALB 50 Ah ageing dataset: fast charging with constant current and with current pulses
 
-Cleaned ageing data of **16 prismatic lithium-ion cells (CALB L148N50B, NMC/graphite, 50 Ah)** cycled at AAU Energy, Aalborg University, between September 2023 and February 2025, within the Smart Battery project. All cells were fast charged at the same mean current (about 100 A, 2C). They differ in **how** they were charged: with constant current, or with current pulses of 0.1 to 5 Hz. Each cell was discharged with a WLTP drive cycle. Every 50 or 100 cycles a reference test measured the capacity, full 0.5C charge and discharge curves and pulse resistances at five states of charge.
+Cleaned ageing data of **16 prismatic lithium-ion cells (CALB L148N50B, NMC/graphite, 50 Ah)** cycled at AAU Energy, Aalborg University, between September 2023 and February 2025, within the Villum Investigator project Smart Battery (no. 222860). All cells were fast charged at the same mean current (about 100 A, 2C). They differ in **how** they were charged: with constant current, or with current pulses of 0.1 to 5 Hz. Each cell was discharged with a WLTP drive cycle. Every 50 or 100 cycles a reference test measured the capacity, full 0.5C charge and discharge curves and pulse resistances at five states of charge.
 
 The data come with every step of the test history, the fast charge of every ageing cycle, flags for a channel fault that affected many discharges, and the code that builds the dataset from the cycler exports.
 
@@ -173,7 +173,8 @@ About 70 minutes on 4 cores. The fault rules are in `apply_removal`, `detect_fau
 
 ## 9. Credits, licence and citation
 
-- **Tests:** AAU Energy, Aalborg University, Smart Battery project (project number 222860). Test plan and tests by Yunhong Che and Yusheng Zheng.
+- **Acknowledgement:** this work was supported by the Villum Investigator project Smart Battery, no. 222860.
+- **Tests:** AAU Energy, Aalborg University. Test plan and tests by Yunhong Che and Yusheng Zheng.
 - **Cleaning, curation and code:** AI-VOLT group, AAU Energy (Remus Teodorescu).
 - **Project reference:** R. Teodorescu, X. Sui, S. B. Vilsen, P. Bharadwaj, A. Kulkarni, D.-I. Stroe, "Smart Battery Technology for Lifetime Improvement", *Batteries* 8 (2022) 169, https://doi.org/10.3390/batteries8100169.
 - **Licence:** data CC BY 4.0, code MIT (see `LICENSE` in this folder).
