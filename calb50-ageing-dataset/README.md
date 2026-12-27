@@ -1,0 +1,182 @@
+# CALB 50 Ah ageing dataset: fast charging with constant current and with current pulses
+
+Cleaned ageing data of **16 prismatic lithium-ion cells (CALB L148N50B, NMC/graphite, 50 Ah)** cycled at AAU Energy, Aalborg University, between September 2023 and February 2025, within the Smart Battery project. All cells were fast charged at the same mean current (about 100 A, 2C). They differ in **how** they were charged: with constant current, or with current pulses of 0.1 to 5 Hz. Each cell was discharged with a WLTP drive cycle. Every 50 or 100 cycles a reference test measured the capacity, full 0.5C charge and discharge curves and pulse resistances at five states of charge.
+
+The data come with every step of the test history, the fast charge of every ageing cycle, flags for a channel fault that affected many discharges, and the code that builds the dataset from the cycler exports.
+
+![Capacity of the 16 cells](results/capacity_16cells.png)
+
+*Capacity (full 0.5C charge) against ageing cycles. Filled markers: clean reference test. Open markers: the discharges of this test were removed because of the channel fault; the charge is kept. Crosses: charge flagged as suspect (C27 only, see rule 4).*
+
+---
+
+## 1. The cells and their charging
+
+| Cell | Group | Fast charge | Pulse shape (measured) | Reference tests | ... with valid discharges and pulse tests | Capacity first → last (Ah) | Ageing cycles |
+|---|---|---|---|---|---|---|---|
+| C17 | 2 | constant current 100 A | – | 18 | 18 | 44.5 → 36.8 | 1,710 |
+| C18 | 2 | constant current 100 A | – | 10 | 10 | 45.8 → 31.9 | 934 |
+| C19 | 2 | pulses 200 A, 1 Hz | 0.5 s on, 0.5 s off | 14 | 12 | 46.4 → 47.1 | 1,401 |
+| C20 | 2 | pulses 200 A, 1 Hz | 0.5 s on, 0.5 s off | 16 | 8 | 46.6 → 37.4 | 1,502 |
+| C21 | 2 | pulses 200 A, 0.1 Hz | 5 s on, 5 s off | 14 | 7 | 46.1 → 45.7 | 1,399 |
+| C22 | 2 | pulses 200 A, 0.1 Hz | 5 s on, 5 s off | 11 | 5 | 46.3 → 34.1 | 1,001 |
+| C23 | 2 | pulses 200 A, 5 Hz | 0.1 s on, 0.1 s off | 31 | 6 | 45.9 → 45.0 | 3,006 |
+| C24 | 2 | pulses 200 A, 5 Hz | 0.1 s on, 0.1 s off | 37 | 8 | 46.3 → 43.5 | 3,698 |
+| C25 | 3 | pulses 125 A, 0.1 Hz | 8 s on, 2 s off | 51 | 39 | 50.1 → 21.8 | 2,500 |
+| C26 | 3 | pulses 125 A, 0.1 Hz | 8 s on, 2 s off | 43 | 0 | 49.9 → 34.1 | 2,200 |
+| C27 | 3 | pulses 125 A, 2 Hz | 0.4 s on, 0.1 s off | 39 | 11 | 49.3 → 25.1 | 1,955 |
+| C28 | 3 | pulses 125 A, 2 Hz | 0.4 s on, 0.1 s off | 35 | 35 | 49.0 → 45.2 | 2,959 |
+| C29 | 3 | pulses 125 A, 1 Hz | 0.8 s on, 0.2 s off | 67 | 42 | 49.7 → 37.2 | 3,323 |
+| C30 | 3 | pulses 125 A, 1 Hz | 0.8 s on, 0.2 s off | 63 | 10 | 49.6 → 42.2 | 3,129 |
+| C31 | 3 | pulses 111 A, 0.1 Hz | 9 s on, 1 s off | 36 | 0 | 49.7 → 37.4 | 1,758 |
+| C32 | 3 | pulses 111 A, 0.1 Hz | 9 s on, 1 s off | 52 | 14 | 49.7 → 27.1 | 2,596 |
+
+- **Pairs.** The cells come in pairs with the same charging; the two cells of a pair have their pulse tests at odd (10, 30, 50, 70, 90 %) and even (20, 40, 60, 80, 100 %) states of charge.
+- **Group 2** (C17 to C24): pulses of 200 A with 50 % duty (mean 100 A), started 27 September 2023, reference test every 100 ageing cycles.
+- **Group 3** (C25 to C32): pulses of 125 A at 80 % duty or 111 A at 90 % duty (mean 100 A), started 12 January 2024, reference test every 50 ageing cycles.
+- **Pulse shapes** were measured from the 0.1 s records (`cells.csv`). For C27/C28 and C31/C32 they differ from the written test plan, which gave 0.2 Hz and 2 Hz; the measured values are used here.
+- **Precondition tests** (September 2023, 25 °C) of the new cells C17 to C24 are included.
+
+## 2. Test conditions
+
+**Cell:** CALB L148N50B, prismatic, NMC/graphite, 50 Ah nominal; voltage window 2.8 to 4.3 V. New cells gave 49.1 to 49.7 Ah at 0.5C and 25 °C.
+
+**Temperature.** The cells sat in thermal chambers; cell surface temperature was measured with a thermocouple and is given in every record (`T_cell`).
+
+| | Stated chamber temperature | Measured cell temperature at rest |
+|---|---|---|
+| Group 2 | 20 °C | about 5 °C at the first test, rising to 20 °C after about 300 cycles (October 2023); C23 and C24 about 30 °C from April to October 2024 |
+| Group 3 | 25 °C | 20 to 21 °C throughout |
+
+Use the measured temperature, not the stated one. Tests more than 3 °C from the stated temperature carry `temperature_flag = true` (all group 3 tests).
+
+**Ageing cycle** (repeated between reference tests):
+1. at the start of each block: discharge at 100 A to 2.8 V;
+2. fast charge to 4.3 V: constant 100 A, or current pulses followed by 100 A constant current;
+3. discharge at 100 A for 5 min;
+4. WLTP drive cycle (scaled, peaks of 200 A) until 2.8 V;
+5. discharge at 100 A to 2.8 V.
+
+**Reference test:**
+1. rest 2 h;
+2. discharge to 2.8 V: at 1C (50 A) in group 2, at 0.5C (25 A) in group 3;
+3. full cycles at 0.5C (three in group 2, two in group 3): charge at 25 A to 4.3 V, constant voltage until 2.5 A; discharge at 25 A to 2.8 V;
+4. at each of five states of charge (reached with 25 A charge steps from empty): rest 1 h, discharge pulse 50 A for 10 s, rest 1 min, charge pulse 50 A for 10 s, rest 3 min.
+
+**Cycler:** Neware, one record every 0.1 s. Times are local time (Denmark).
+
+## 3. Files
+
+```
+calb50-ageing-dataset/
+├── data/
+│   ├── cells.csv                  one row per cell: charging, pulse shape, temperatures, counts  ← start here
+│   ├── reference_tests.csv        one row per reference test: capacity, temperature, flags       ← capacity labels
+│   ├── ageing_cycles.csv          one row per ageing cycle: charge, discharge, temperature, faults
+│   ├── removed_periods.csv        what was removed, when and why
+│   ├── data_dictionary.csv        units and meaning of every column
+│   ├── reference_tests/C17.parquet ... C32.parquet      records of the reference tests
+│   ├── fast_charge_curves/C17.parquet ...               fast charge of every ageing cycle, 0.5 Ah grid
+│   ├── fast_charge_0p1s/C17.parquet ...                 first fast charge after each reference test, 0.1 s
+│   ├── steps/C17.parquet ...                            every cycler step of the whole history, with flags
+│   └── precondition/precondition_tests.parquet         precondition tests of C17 to C24
+├── code/            build_dataset.py and xlsxrows.c: rebuild everything from the cycler exports
+└── results/         capacity_16cells.png, checks.md (checks of the dataset)
+```
+
+Total 286 MB, 69 data files, largest 22 MB (built from 165 GB of compressed cycler exports).
+
+| File | Resolution | Content |
+|---|---|---|
+| `reference_tests/<cell>` | charges and discharges 1 s; pulses and short rests 0.1 s; long rests 1 s for 60 s, then 10 s | time, current `I` (A, positive = charge), voltage `V`, charge of the step `Q` (Ah), `T_cell`, reference-test number `rpt`, kind of step `segment` |
+| `fast_charge_curves/<cell>` | one row per 0.5 Ah of charge | for each ageing cycle: charge `Q_Ah`, time `t_s`, mean current, mean, highest and lowest voltage (the envelope of the pulses), temperature |
+| `fast_charge_0p1s/<cell>` | 0.1 s | every record of the fast charge of the first ageing cycle after each reference test |
+| `steps/<cell>` | one row per cycler step | start, end, current, voltage, charge, temperature, programmed values, `valid`, `fault`, `remove_reason` |
+
+All columns are explained in `data/data_dictionary.csv`.
+
+## 4. How to use it
+
+Python 3.10 or newer with pandas and pyarrow (`pip install pandas pyarrow`).
+
+```python
+import pandas as pd
+
+cells = pd.read_csv('data/cells.csv')                  # overview
+rt = pd.read_csv('data/reference_tests.csv')           # one row per reference test
+
+# capacity against ageing for one cell, only trustworthy charges
+c = rt[(rt.cell == 'C29') & ~rt.charge_suspect & ~rt.no_clean_test_before]
+print(c[['ageing_cycles_before', 'Q_charge_0p5C_Ah', 'T_cell_rest_degC']])
+
+# 0.5C charge curves (voltage against charge) of one reference test
+r = pd.read_parquet('data/reference_tests/C29.parquet')
+chg = r[(r.rpt == 10) & r.segment.astype(str).str.startswith('full charge CCCV')]
+
+# pulse test of one reference test (10 s pulses at 50 A, 0.1 s records)
+pulses = r[(r.rpt == 10) & r.segment.astype(str).str.startswith('pulse')]
+
+# fast charge of every ageing cycle: voltage against charge
+fc = pd.read_parquet('data/fast_charge_curves/C29.parquet')
+cycle_500 = fc[fc.age_cycle == 500][['Q_Ah', 'V_mean', 'V_max', 'V_min', 'T_cell']]
+```
+
+**Which values to use**
+- **Capacity:** `Q_charge_0p5C_Ah` in `reference_tests.csv` (full 0.5C charge from 2.8 V). Leave out rows with `charge_suspect` or `no_clean_test_before`.
+- **Discharge capacity and pulse resistance:** only tests with `discharge_fault = false` (and `pulse_test_valid = true` for pulses). Removed discharges are not in the record files.
+- **Ageing cycles:** the fast charges are kept for all cycles. Discharge values of cycles with `fault` should not be used.
+- **Temperature:** use the measured `T_cell` or `T_cell_rest_degC`; the stated chamber temperature was often not reached.
+- **Comparing charging methods:** the methods differ also in temperature history and in the periods affected by the fault (section 5).
+
+## 5. Channel fault: what was removed
+
+A fault of the cycler channels, together with the thermal chamber, made the recorded **discharge** current wrong or missing for long periods: the file shows zero or the programmed value while the real current was lower (often 20, 15, 10 or 5 A instead of 25 A). These rules find the faulty steps:
+
+1. **Current missing:** a discharge or drive-cycle step whose recorded current is below 1 A in more than half of its records (more than 90 % for steps shorter than 60 s) while the voltage falls by more than 50 mV.
+2. **Current wrong:** a 0.5C reference discharge whose charge balance (charge of the full charge divided by the duration of the discharge) differs from 25 A by more than 1 A.
+3. **Charge balance of an ageing cycle:** a cycle runs from 2.8 V to 4.3 V and back, so discharge / charge must be near 1. Outside 0.97 to 1.03 the discharge steps of the cycle are removed. Clean cells (C17, C18, C21, C22 early) give 1.000 to 1.003.
+4. **Suspect charge (flag only):** in a test with a faulty discharge, a full 0.5C charge more than 1 Ah above the last clean test of the cell is flagged `charge_suspect`. This applies to 15 tests of C27, where the charge jumps from 47.8 to 55.0 Ah when the fault starts.
+
+Faulty steps are removed; in a reference test with a faulty discharge, only the full charges and the rests after them are kept, because the state of charge of the other steps is unknown. Nothing is repaired or reconstructed. Every removed step is listed in `steps/` (`valid = false`, `remove_reason`) and summarised by period in `removed_periods.csv`.
+
+**Size of the problem:** 312 of 537 reference tests have removed discharges. In C23, C24, C26, C27, C28 and C31 the ageing discharges are faulty from the first cycle. C26 and C31 have no clean reference test, so their charges cannot be checked against a clean one (`no_clean_test_before`). The charges look unaffected in all cells except C27, but this was checked only by rule 4, not proven.
+
+## 6. Known gaps
+
+- C23, test 250151-1-4-29: the first file and files 20 to 27 of the export hold rows of other dates; they are left out (15 to 16 December 2023 and 8 to 18 January 2024 missing).
+- C28: from cycle 1,750 the test program ran only the 2 h rest in place of the reference test (21 tests), C26 once. These are not in `reference_tests.csv`; their steps are in `steps/`.
+- C24, test 250152-1-4-70 (August to September 2024): no temperature record.
+- Two full charges (C17, C19) contain a 13 min pause.
+- Duplicated exports of the same test are used once.
+- Not included: group 1 (35 °C, cells 3 to 10), which has no reference tests.
+
+## 7. Checks
+
+From `results/checks.md`:
+- 1,229 full charges: the last record agrees with the cycler's step value within 0.0014 Ah; the current integrated over the 1 s records agrees within 0.05 Ah except for the two charges with a pause (0.052 and 0.055 Ah).
+- 225 reference tests with kept 0.5C discharges: their charge balance gives 24.83 to 25.22 A.
+- All 69 files reread from disk.
+
+## 8. Rebuild from the cycler exports
+
+The cycler exports (Neware .xlsx in three zip archives, 165 GB) are not in this repository. With them:
+
+```
+gcc -O3 -o code/xlsxrows code/xlsxrows.c -lm
+python code/build_dataset.py extract C17_CC_WLTP.zip work --jobs 4 --bin code/xlsxrows
+python code/build_dataset.py extract C20_1HzPCC_WLTP.zip work --jobs 4 --bin code/xlsxrows
+python code/build_dataset.py extract C32_01HzPCC_WLTP.zip work --jobs 4 --bin code/xlsxrows
+python code/build_dataset.py assemble work data
+```
+
+About 70 minutes on 4 cores. The fault rules are in `apply_removal`, `detect_faults` and `flag_charges` of `build_dataset.py`.
+
+## 9. Credits, licence and citation
+
+- **Tests:** AAU Energy, Aalborg University, Smart Battery project (project number 222860). Test plan and tests by Yunhong Che and Yusheng Zheng.
+- **Cleaning, curation and code:** AI-VOLT group, AAU Energy (Remus Teodorescu).
+- **Project reference:** R. Teodorescu, X. Sui, S. B. Vilsen, P. Bharadwaj, A. Kulkarni, D.-I. Stroe, "Smart Battery Technology for Lifetime Improvement", *Batteries* 8 (2022) 169, https://doi.org/10.3390/batteries8100169.
+- **Licence:** data CC BY 4.0, code MIT (see `LICENSE` in this folder).
+- **Citation:** please cite this repository (folder `calb50-ageing-dataset`) and the project reference above until a dataset DOI is available.
+
+Contact: Remus Teodorescu, AAU Energy, Aalborg University (ret@et.aau.dk).

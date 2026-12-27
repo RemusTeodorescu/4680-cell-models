@@ -1,0 +1,31 @@
+file,columns,unit,meaning
+cells.csv,"cell, group, cycler_channel",,"cell name, test group (2 or 3), cycler unit-channel"
+cells.csv,charging,,fast-charge method as measured
+cells.csv,"T_chamber_stated_degC, T_cell_rest_median_degC",degC,stated chamber temperature; median cell temperature in the 1 h rests
+cells.csv,"pulse_on_s, pulse_off_s, pulse_current_A","s, A",pulse shape measured from the 0.1 s records
+cells.csv,"reference_tests, reference_tests_with_removed_discharges, ageing_cycles, ageing_cycles_with_fault",,counts
+cells.csv,"Q_0p5C_first_Ah, Q_0p5C_last_Ah",Ah,capacity at the first and last reference test
+reference_tests.csv,"rpt, start, ageing_cycles_before",,"reference-test number, start time, ageing cycles before it"
+reference_tests.csv,"Q_charge_0p5C_Ah, n_full_charges",Ah,"mean charge of the full 0.5C charges (2.8 V to 4.3 V, constant voltage to 2.5 A); their number"
+reference_tests.csv,"Q_discharge_0p5C_Ah, I_implied_0p5C_discharge_A","Ah, A",mean charge of the kept 0.5C discharges; charge of the full charge divided by the discharge duration (25 A when the channel worked)
+reference_tests.csv,"T_cell_rest_degC, temperature_flag",degC,median cell temperature over the 1 h rests; true when more than 3 degC from the stated chamber temperature
+reference_tests.csv,"discharge_fault, pulse_test_valid",,discharges of this test removed; pulse test kept
+reference_tests.csv,"charge_suspect, no_clean_test_before",,rule 4 flag; no clean test of this cell before (charge cannot be checked)
+reference_tests/*.parquet,"test, rpt, cycles_before, seg_id, segment",,"cycler test file, reference test, ageing cycles before, step number in steps/, kind of step"
+reference_tests/*.parquet,time,local time,record time (0.1 s resolution)
+reference_tests/*.parquet,type,,"cycler step type (CC Chg, CCCV Chg, CC DChg, Rest)"
+reference_tests/*.parquet,"I, V, Q","A, V, Ah","current (positive charge), voltage, charge since the start of the step"
+reference_tests/*.parquet,"T_cell, T_cell2",degC,cell temperature (second sensor where present)
+reference_tests/*.parquet,at_0p1s,,true for records kept at 0.1 s
+fast_charge_curves/*.parquet,"age_cycle, part",,ageing cycle; pulsed or constant-current part of the fast charge
+fast_charge_curves/*.parquet,"Q_Ah, t_s","Ah, s","charge at the bin centre (0.5 Ah bins) and time of the bin start, both from the start of the fast charge"
+fast_charge_curves/*.parquet,"I_A, V_mean, V_max, V_min, T_cell, records","A, V, V, V, degC","mean current, mean/highest/lowest voltage and mean temperature in the bin; number of 0.1 s records"
+fast_charge_0p1s/*.parquet,"age_cycle, cycles_before, time, type, I, V, Q, T_cell",,0.1 s records of the first fast charge after each reference test
+steps/*.parquet,"records, I_mean, I_min, I_max, V_start, V_end, V_min, V_max","-, A, V",step statistics
+steps/*.parquet,"Q_charged, Q_discharged",Ah,charge and discharge of the step as recorded
+steps/*.parquet,"plan_I, plan_time","A, s",programmed current and duration
+steps/*.parquet,"valid, fault, remove_reason, cycle_has_fault",,fault flags; cycle_has_fault marks every step of an ageing cycle with a faulty step
+ageing_cycles.csv,"age_cycle, start, Q_charged_Ah, Q_discharged_Ah, balance",Ah,charge and discharge of the whole cycle; discharge / charge
+ageing_cycles.csv,"T_max_degC, fast_charge_minutes, fault","degC, min","highest temperature, duration of the fast charge, faults found"
+removed_periods.csv,"reason, start, end, steps, ageing_cycle_first, ageing_cycle_last, reference_tests",,one row per period of removed steps (gaps of more than 3 days start a new period)
+precondition/precondition_tests.parquet,"cell, time, cycler_step, type, I, V, Q, T_cell",,precondition tests of C17 to C24
