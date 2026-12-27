@@ -29,3 +29,4 @@ ageing_cycles.csv,"age_cycle, start, Q_charged_Ah, Q_discharged_Ah, balance",Ah,
 ageing_cycles.csv,"T_max_degC, fast_charge_minutes, fault","degC, min","highest temperature, duration of the fast charge, faults found"
 removed_periods.csv,"reason, start, end, steps, ageing_cycle_first, ageing_cycle_last, reference_tests",,one row per period of removed steps (gaps of more than 3 days start a new period)
 precondition/precondition_tests.parquet,"cell, time, cycler_step, type, I, V, Q, T_cell",,precondition tests of C17 to C24
+removed_faulty_records.csv,"cell, file, what, ageing_cycle_first, ageing_cycle_last, values, reason",,values removed in the second cleaning step (27 December 2026)

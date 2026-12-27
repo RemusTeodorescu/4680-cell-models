@@ -6,7 +6,7 @@ The data come with every step of the test history, the fast charge of every agei
 
 ![Capacity of the 16 cells](results/capacity_16cells.png)
 
-*Capacity (full 0.5C charge) against ageing cycles. Filled markers: clean reference test. Open markers: the discharges of this test were removed because of the channel fault; the charge is kept. Crosses: charge flagged as suspect (C27 only, see rule 4).*
+*Capacity (full 0.5C charge) against ageing cycles. Filled markers: clean reference test. Open markers: the discharges of this test were removed because of the channel fault; the charge is kept. C27 ends at cycle 500: its later reference charges are removed (Section 5, second cleaning step).*
 
 ---
 
@@ -24,7 +24,7 @@ The data come with every step of the test history, the fast charge of every agei
 | C24 | 2 | pulses 200 A, 5 Hz | 0.1 s on, 0.1 s off | 37 | 8 | 46.3 → 43.5 | 3,698 |
 | C25 | 3 | pulses 125 A, 0.1 Hz | 8 s on, 2 s off | 51 | 39 | 50.1 → 21.8 | 2,500 |
 | C26 | 3 | pulses 125 A, 0.1 Hz | 8 s on, 2 s off | 43 | 0 | 49.9 → 34.1 | 2,200 |
-| C27 | 3 | pulses 125 A, 2 Hz | 0.4 s on, 0.1 s off | 39 | 11 | 49.3 → 25.1 | 1,955 |
+| C27 | 3 | pulses 125 A, 2 Hz | 0.4 s on, 0.1 s off | 39 | 11 | 49.3 → 47.8 (last valid, cycle 500) | 1,955 |
 | C28 | 3 | pulses 125 A, 2 Hz | 0.4 s on, 0.1 s off | 35 | 35 | 49.0 → 45.2 | 2,959 |
 | C29 | 3 | pulses 125 A, 1 Hz | 0.8 s on, 0.2 s off | 67 | 42 | 49.7 → 37.2 | 3,323 |
 | C30 | 3 | pulses 125 A, 1 Hz | 0.8 s on, 0.2 s off | 63 | 10 | 49.6 → 42.2 | 3,129 |
@@ -74,14 +74,15 @@ calb50-ageing-dataset/
 │   ├── cells.csv                  one row per cell: charging, pulse shape, temperatures, counts  ← start here
 │   ├── reference_tests.csv        one row per reference test: capacity, temperature, flags       ← capacity labels
 │   ├── ageing_cycles.csv          one row per ageing cycle: charge, discharge, temperature, faults
-│   ├── removed_periods.csv        what was removed, when and why
+│   ├── removed_periods.csv        faulty cycler steps removed in the first cleaning, when and why
+│   ├── removed_faulty_records.csv values removed in the second cleaning, when and why
 │   ├── data_dictionary.csv        units and meaning of every column
 │   ├── reference_tests/C17.parquet ... C32.parquet      records of the reference tests
 │   ├── fast_charge_curves/C17.parquet ...               fast charge of every ageing cycle, 0.5 Ah grid
 │   ├── fast_charge_0p1s/C17.parquet ...                 first fast charge after each reference test, 0.1 s
 │   ├── steps/C17.parquet ...                            every cycler step of the whole history, with flags
 │   └── precondition/precondition_tests.parquet         precondition tests of C17 to C24
-├── code/            build_dataset.py and xlsxrows.c: rebuild everything from the cycler exports
+├── code/            build_dataset.py, xlsxrows.c, remove_faulty_records.py: rebuild from the cycler exports
 └── results/         capacity_16cells.png, checks.md (checks of the dataset)
 ```
 
@@ -136,11 +137,29 @@ A fault of the cycler channels, together with the thermal chamber, made the reco
 1. **Current missing:** a discharge or drive-cycle step whose recorded current is below 1 A in more than half of its records (more than 90 % for steps shorter than 60 s) while the voltage falls by more than 50 mV.
 2. **Current wrong:** a 0.5C reference discharge whose charge balance (charge of the full charge divided by the duration of the discharge) differs from 25 A by more than 1 A.
 3. **Charge balance of an ageing cycle:** a cycle runs from 2.8 V to 4.3 V and back, so discharge / charge must be near 1. Outside 0.97 to 1.03 the discharge steps of the cycle are removed. Clean cells (C17, C18, C21, C22 early) give 1.000 to 1.003.
-4. **Suspect charge (flag only):** in a test with a faulty discharge, a full 0.5C charge more than 1 Ah above the last clean test of the cell is flagged `charge_suspect`. This applies to 15 tests of C27, where the charge jumps from 47.8 to 55.0 Ah when the fault starts.
+4. **Suspect charge (flag only):** in a test with a faulty discharge, a full 0.5C charge more than 1 Ah above the last clean test of the cell is flagged `charge_suspect`. This applied to 15 tests of C27, where the charge jumps from 47.8 to 55.0 Ah when the fault starts; all reference charges of C27 from cycle 550 on are now removed (see below).
 
 Faulty steps are removed; in a reference test with a faulty discharge, only the full charges and the rests after them are kept, because the state of charge of the other steps is unknown. Nothing is repaired or reconstructed. Every removed step is listed in `steps/` (`valid = false`, `remove_reason`) and summarised by period in `removed_periods.csv`.
 
 **Size of the problem:** 312 of 537 reference tests have removed discharges. In C23, C24, C26, C27, C28 and C31 the ageing discharges are faulty from the first cycle. C26 and C31 have no clean reference test, so their charges cannot be checked against a clean one (`no_clean_test_before`). The charges look unaffected in all cells except C27, but this was checked only by rule 4, not proven.
+
+### Second cleaning step (27 December 2026)
+
+Later checks compared independent measurements of the same cell and found four more faults. The values are removed (empty field or missing records), not corrected. A value is removed only if another measurement of the same cell contradicts it, never because of its capacity or of an ageing model. All removals are listed in `data/removed_faulty_records.csv`.
+
+| Cell | Removed | Ageing cycles | Evidence |
+|---|---|---|---|
+| C29 | cell temperature | 2,523 to 2,859 | no warming during the 100 A fast charge (below 0.5 °C, otherwise about 4 to 10 °C); the voltage swing of the pulses does not follow a step of 11 °C |
+| C30 | cell temperature | 1 to 2,329 | jumps of 5 to 12 °C without any response of the pulse voltage |
+| C32 | cell temperature | all | as C30 |
+| C27 | charge of the 0.5C reference charges | from 550 | rises by 16 % against the fast charge of the same cell within one test and stays about 5 % too high |
+| C32 | fast charges and all charge values of the ageing cycles | from 2,013 | fast charge jumps from 34 to 48 Ah in one cycle; the voltage curve is stretched by 0.75, so the recorded current is 4/3 of the real one |
+| several | `Q_discharged_Ah` and `balance` of cycles with `fault` in `ageing_cycles.csv` | see list | discharge current wrong or missing (rules 1 to 3) |
+| several | exact duplicate records in `reference_tests/` | see list | identical rows |
+
+**Real, and kept:** the 26 to 28 °C in April 2024 in group 3 (about cycles 800 to 860), because the pulse voltage follows it. The capacities measured there are about 1 to 2 % too high for a comparison at 20 °C.
+
+**Not decided, and kept:** in C23 and C24 the fast charge alternates between two levels about 5 % apart. In C28 the test program from cycle 1,746 on also ran very short charges (below 1 Ah), which are counted as ageing cycles.
 
 ## 6. Known gaps
 
@@ -168,6 +187,7 @@ python code/build_dataset.py extract C17_CC_WLTP.zip work --jobs 4 --bin code/xl
 python code/build_dataset.py extract C20_1HzPCC_WLTP.zip work --jobs 4 --bin code/xlsxrows
 python code/build_dataset.py extract C32_01HzPCC_WLTP.zip work --jobs 4 --bin code/xlsxrows
 python code/build_dataset.py assemble work data
+python code/remove_faulty_records.py data
 ```
 
 About 70 minutes on 4 cores. The fault rules are in `apply_removal`, `detect_faults` and `flag_charges` of `build_dataset.py`.
