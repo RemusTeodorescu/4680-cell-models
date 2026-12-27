@@ -2,13 +2,13 @@
 full -> 1C discharge of 7.496 Ah -> 2 h rest -> rest, 10 ohm, rest, 3 ohm, rest, 1 ohm, rest, with I = V_measured/R_nominal."""
 import sys, json, time, numpy as np
 import os
-MT=os.environ['MTTDFN_DIR']      # folder with the MT-TDFN code and parameter file of paper 1.1 (released with that paper)
-sys.path.insert(0,MT); sys.path.insert(0,os.path.join(MT,'code'))
+MT=os.environ['MTTDFN_DIR']      # folder Multi-timescale-thermal-DFN-of-LFP-4680-cells of the MT-TDFN branch
+sys.path.insert(0,os.path.join(MT,'model'))
 from mt import build, cr
 from ddfnt import run_profile
 from rt_load import load, events
 t,V,T=load(); ev=events(t,V); te=[float(t[i+1]) for i in ev]; R=[10,3,1]
-kw=json.load(open(os.path.join(MT,'tw13_kw.json'))); NX=tuple(kw.pop('NX',(1,6,3,6,1)))
+kw=json.load(open(os.path.join(MT,'parameters','mt_tdfn_parameters.json'))); NX=tuple(kw.pop('NX',(1,6,3,6,1)))
 m,A=build(T_amb=24.45,NX=NX,Qrem=0.0,**kw)
 prof=[(1807.7,cr(m,14.928)),(7200.0,1e-9)]; t0=1807.7+7200.0
 prof.append((te[0],1e-9))

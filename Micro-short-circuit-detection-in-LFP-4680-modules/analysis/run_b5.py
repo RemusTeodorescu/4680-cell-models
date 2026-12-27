@@ -1,12 +1,12 @@
 """MT-TDFN (parameters of paper 1.1, no refit) on test B5 of 24 Nov 2026 (cell c4): full -> 1C discharge of 7.5 Ah -> rest -> 30 ohm 2 h -> rest 1 h -> 100 ohm 2 h -> rest; I = V_measured/R_nominal."""
 import sys, json, time, numpy as np
 import os
-MT=os.environ['MTTDFN_DIR']      # folder with the MT-TDFN code and parameter file of paper 1.1 (released with that paper)
-sys.path.insert(0,MT); sys.path.insert(0,os.path.join(MT,'code'))
+MT=os.environ['MTTDFN_DIR']      # folder Multi-timescale-thermal-DFN-of-LFP-4680-cells of the MT-TDFN branch
+sys.path.insert(0,os.path.join(MT,'model'))
 from mt import build, cr
 from ddfnt import run_profile
 z=np.load('b5_rest.npz'); tr=z['tr']; Vr=z['Vr']; ev=[float(x) for x in z['ev']]; R=[30.,100.]
-kw=json.load(open(os.path.join(MT,'tw13_kw.json'))); NX=tuple(kw.pop('NX',(1,6,3,6,1)))
+kw=json.load(open(os.path.join(MT,'parameters','mt_tdfn_parameters.json'))); NX=tuple(kw.pop('NX',(1,6,3,6,1)))
 m,A=build(T_amb=24.45,NX=NX,Qrem=0.0,**kw)
 prof=[(1807.0,cr(m,14.93)),(ev[0],1e-9)]; t0=1807.0
 for k in range(2):

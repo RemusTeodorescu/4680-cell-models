@@ -2,15 +2,15 @@
 without resistor and with 3 ohm or 10 ohm added from the measured switching time (extra discharge current V_measured/R). argv: ref | 3 | 10"""
 import sys, json, time, numpy as np
 import os
-MT=os.environ['MTTDFN_DIR']      # folder with the MT-TDFN code and parameter file of paper 1.1 (released with that paper)
-sys.path.insert(0,MT); sys.path.insert(0,os.path.join(MT,'code'))
+MT=os.environ['MTTDFN_DIR']      # folder Multi-timescale-thermal-DFN-of-LFP-4680-cells of the MT-TDFN branch
+sys.path.insert(0,os.path.join(MT,'model'))
 from mt import build, cr
 from ddfnt import run_profile
 case=sys.argv[1]; z=np.load('prof1s.npz'); g=z['g']; IR=z['IR']; m0=(g>=0)&(g<5990); I=np.round(IR[m0],2).copy()      # A, charge positive
 if case!='ref':
     R=float(case); V=z['VA'] if R==3 else z['VB']; on,off=(float(z['onA']),float(z['offA'])) if R==3 else (float(z['onB']),float(z['offB']))
     gg=g[m0]; w=(gg>=on)&(gg<off); I[w]-=np.round(V[m0][w]/R,3)
-kw=json.load(open(os.path.join(MT,'tw13_kw.json'))); NX=tuple(kw.pop('NX',(1,6,3,6,1)))
+kw=json.load(open(os.path.join(MT,'parameters','mt_tdfn_parameters.json'))); NX=tuple(kw.pop('NX',(1,6,3,6,1)))
 m,A=build(T_amb=24.5,NX=NX,Qrem=0.0,**kw)
 seg=[]
 for v in I:
