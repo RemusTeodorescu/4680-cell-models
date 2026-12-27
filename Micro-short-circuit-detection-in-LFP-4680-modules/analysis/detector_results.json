@@ -1,0 +1,452 @@
+{
+ "note": "Detector on the measured cell responses, 20 noise realisations each. Delays in s after the resistor closes. Req: equivalent short in a 9p group (resistor / 9).",
+ "first_test_rest_10_3_1_ohm": [
+  {
+   "R_cell": 10.0,
+   "scale": 1.0,
+   "lab": "as measured",
+   "Req": 1.1111111111111112,
+   "meas": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 114.5,
+    "Rhat": 0.4277209610499589,
+    "false_before": 0,
+    "other": 0
+   },
+   "twin": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 70.0,
+    "Rhat": 0.6376045573860165,
+    "false_before": 0,
+    "other": 0
+   },
+   "step_mV": -3.839664731543735,
+   "end_mV": -15.873584731543655
+  },
+  {
+   "R_cell": 10.0,
+   "scale": 0.3333333333333333,
+   "lab": "scaled 1/3",
+   "Req": 3.3333333333333335,
+   "meas": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 73.0,
+    "Rhat": 1.0208600526066953,
+    "false_before": 0,
+    "other": 0
+   },
+   "twin": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 97.0,
+    "Rhat": 2.005477097923632,
+    "false_before": 0,
+    "other": 0
+   },
+   "step_mV": -1.2798882438479116,
+   "end_mV": -5.291194910514552
+  },
+  {
+   "R_cell": 10.0,
+   "scale": 0.1111111111111111,
+   "lab": "scaled 1/9",
+   "Req": 10.000000000000002,
+   "meas": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 157.0,
+    "Rhat": 2.4464590889976803,
+    "false_before": 0,
+    "other": 0
+   },
+   "twin": {
+    "found": 0.6,
+    "found_any": 0.6,
+    "delay": 523.5,
+    "Rhat": 3.62223461521969,
+    "false_before": 0,
+    "other": 0
+   },
+   "step_mV": -0.42662941461597054,
+   "end_mV": -1.763731636838184
+  },
+  {
+   "R_cell": 3.0,
+   "scale": 1.0,
+   "lab": "as measured",
+   "Req": 0.3333333333333333,
+   "meas": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 753.5,
+    "Rhat": 0.40188563251116327,
+    "false_before": 0,
+    "other": 0
+   },
+   "twin": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 234.0,
+    "Rhat": 0.3924085072372674,
+    "false_before": 0,
+    "other": 0
+   },
+   "step_mV": -14.7691366442948,
+   "end_mV": -38.283656644295675
+  },
+  {
+   "R_cell": 3.0,
+   "scale": 0.3333333333333333,
+   "lab": "scaled 1/3",
+   "Req": 1.0,
+   "meas": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 205.5,
+    "Rhat": 0.43099555980654036,
+    "false_before": 0,
+    "other": 0
+   },
+   "twin": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 69.0,
+    "Rhat": 0.5927527513476116,
+    "false_before": 0,
+    "other": 0
+   },
+   "step_mV": -4.923045548098266,
+   "end_mV": -12.76121888143189
+  },
+  {
+   "R_cell": 3.0,
+   "scale": 0.1111111111111111,
+   "lab": "scaled 1/9",
+   "Req": 3.0,
+   "meas": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 73.0,
+    "Rhat": 0.7211279391389205,
+    "false_before": 0,
+    "other": 0
+   },
+   "twin": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 88.0,
+    "Rhat": 1.8235554183416358,
+    "false_before": 0,
+    "other": 0
+   },
+   "step_mV": -1.6410151826994221,
+   "end_mV": -4.253739627143964
+  },
+  {
+   "R_cell": 1.0,
+   "scale": 1.0,
+   "lab": "as measured",
+   "Req": 0.1111111111111111,
+   "meas": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 757.0,
+    "Rhat": 0.4907662417175197,
+    "false_before": 0,
+    "other": 0
+   },
+   "twin": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 756.5,
+    "Rhat": 0.3809946045602507,
+    "false_before": 0,
+    "other": 0
+   },
+   "step_mV": -41.63238288590598,
+   "end_mV": -81.35919288590631
+  },
+  {
+   "R_cell": 1.0,
+   "scale": 0.3333333333333333,
+   "lab": "scaled 1/3",
+   "Req": 0.3333333333333333,
+   "meas": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 761.5,
+    "Rhat": 0.40549474064416413,
+    "false_before": 0,
+    "other": 0
+   },
+   "twin": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 234.0,
+    "Rhat": 0.3924085072372674,
+    "false_before": 0,
+    "other": 0
+   },
+   "step_mV": -13.87746096196866,
+   "end_mV": -27.11973096196877
+  },
+  {
+   "R_cell": 1.0,
+   "scale": 0.1111111111111111,
+   "lab": "scaled 1/9",
+   "Req": 1.0,
+   "meas": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 150.5,
+    "Rhat": 0.44316216103080824,
+    "false_before": 0,
+    "other": 0
+   },
+   "twin": {
+    "found": 1.0,
+    "found_any": 1.0,
+    "delay": 69.0,
+    "Rhat": 0.5927527513476116,
+    "false_before": 0,
+    "other": 0
+   },
+   "step_mV": -4.62582032065622,
+   "end_mV": -9.039910320656256
+  }
+ ],
+ "second_and_third_test": [
+  {
+   "found": 1.0,
+   "found_any": 1.0,
+   "delay": 86.5,
+   "delay_min": 82.0,
+   "delay_max": 97.0,
+   "Rhat": 1.1378121690902607,
+   "before": 0,
+   "other": 0,
+   "pmax_pre": 0.43900877519801607,
+   "po_max": 0.9316365471584279,
+   "name": "rest, 30 ohm on the cell",
+   "Req": 3.3333333333333335,
+   "onset": 1800,
+   "dur": 7205
+  },
+  {
+   "found": 1.0,
+   "found_any": 1.0,
+   "delay": 330.5,
+   "delay_min": 197.0,
+   "delay_max": 464.0,
+   "Rhat": 2.8765846509769437,
+   "before": 0,
+   "other": 0,
+   "pmax_pre": 0.43900877519801607,
+   "po_max": 0.9323200537510655,
+   "name": "rest, 100 ohm on the cell",
+   "Req": 11.11111111111111,
+   "onset": 1800,
+   "dur": 7146
+  },
+  {
+   "found": 1.0,
+   "found_any": 1.0,
+   "delay": 218.0,
+   "delay_min": 214.0,
+   "delay_max": 226.0,
+   "Rhat": 0.3691918810806274,
+   "before": 0,
+   "other": 0,
+   "pmax_pre": 0.4512044189806271,
+   "po_max": 0.6184147638329984,
+   "name": "profile, 3 ohm on the cell",
+   "Req": 0.3333333333333333,
+   "onset": 1505,
+   "dur": 3513
+  },
+  {
+   "found": 1.0,
+   "found_any": 1.0,
+   "delay": 503.5,
+   "delay_min": 462.0,
+   "delay_max": 513.0,
+   "Rhat": 1.0558934890031577,
+   "before": 0,
+   "other": 0,
+   "pmax_pre": 0.9937461935489091,
+   "po_max": 0.5976293613835291,
+   "name": "profile, 3 ohm on the cell, armed at profile start",
+   "Req": 0.3333333333333333,
+   "onset": 1805,
+   "dur": 3513
+  },
+  {
+   "found": 0.0,
+   "found_any": 0.0,
+   "delay": null,
+   "delay_min": null,
+   "delay_max": null,
+   "Rhat": null,
+   "before": 20,
+   "other": 0,
+   "pmax_pre": 0.9949387206580349,
+   "po_max": 0.618316481543623,
+   "name": "profile, 3 ohm on the cell, uncorrected",
+   "Req": 0.3333333333333333,
+   "onset": 1505,
+   "dur": 3513
+  },
+  {
+   "found": 1.0,
+   "found_any": 1.0,
+   "delay": 64.5,
+   "delay_min": 63.0,
+   "delay_max": 68.0,
+   "Rhat": 0.6288739362643792,
+   "before": 0,
+   "other": 0,
+   "pmax_pre": 0.43329633433986786,
+   "po_max": 0.6163828303822423,
+   "name": "profile, 10 ohm on the cell",
+   "Req": 1.1111111111111112,
+   "onset": 1510,
+   "dur": 3558
+  },
+  {
+   "found": 1.0,
+   "found_any": 1.0,
+   "delay": 334.0,
+   "delay_min": 330.0,
+   "delay_max": 339.0,
+   "Rhat": 0.9280754647901863,
+   "before": 0,
+   "other": 0,
+   "pmax_pre": 0.5825080705231416,
+   "po_max": 0.5976438638783831,
+   "name": "profile, 10 ohm on the cell, armed at profile start",
+   "Req": 1.1111111111111112,
+   "onset": 1810,
+   "dur": 3558
+  },
+  {
+   "found": 0.0,
+   "found_any": 0.0,
+   "delay": null,
+   "delay_min": null,
+   "delay_max": null,
+   "Rhat": null,
+   "before": 20,
+   "other": 0,
+   "pmax_pre": 0.9952724054016387,
+   "po_max": 0.6161091626727664,
+   "name": "profile, 10 ohm on the cell, uncorrected",
+   "Req": 1.1111111111111112,
+   "onset": 1510,
+   "dur": 3558
+  },
+  {
+   "found": 1.0,
+   "found_any": 1.0,
+   "delay": 77.5,
+   "delay_min": 68.0,
+   "delay_max": 88.0,
+   "Rhat": 1.503400643416068,
+   "before": 0,
+   "other": 0,
+   "pmax_pre": 0.4042796926644414,
+   "po_max": 0.6155330824327887,
+   "name": "profile, 10 ohm scaled by 1/3",
+   "Req": 3.3333333333333335,
+   "onset": 1510,
+   "dur": 3558
+  },
+  {
+   "found": 1.0,
+   "found_any": 1.0,
+   "delay": 3090.0,
+   "delay_min": 2876.0,
+   "delay_max": 3530.0,
+   "Rhat": 2.91449521749088,
+   "before": 0,
+   "other": 0,
+   "pmax_pre": 0.4042796926644414,
+   "po_max": 0.625709957293744,
+   "name": "profile, 10 ohm scaled by 1/9",
+   "Req": 10.000000000000002,
+   "onset": 1510,
+   "dur": 3558
+  },
+  {
+   "found": 0.0,
+   "found_any": 0.0,
+   "delay": null,
+   "delay_min": null,
+   "delay_max": null,
+   "Rhat": null,
+   "before": 0,
+   "other": 0,
+   "pmax_pre": 0.44307634299475673,
+   "po_max": 0.6795444817833847,
+   "name": "profile, no short (reference only)",
+   "Req": Infinity,
+   "onset": 1000000000,
+   "dur": 1
+  },
+  {
+   "name": "correction",
+   "cor": {
+    "3.0": {
+     "coef": 7.678114555536663,
+     "off": -0.03792108270079751,
+     "sd_raw": 1.9804253835891814,
+     "sd_cor": 0.2539462820804418,
+     "p95": 0.6469268869968986
+    },
+    "10.0": {
+     "coef": 7.770317032563779,
+     "off": -0.040898667732865546,
+     "sd_raw": 1.990267209099251,
+     "sd_cor": 0.14612202702700292,
+     "p95": 0.324236710732728
+    }
+   }
+  }
+ ],
+ "cell_of_the_twin_30_100_ohm": [
+  {
+   "found": 1.0,
+   "found_any": 1.0,
+   "delay": 97.0,
+   "delay_min": 88.0,
+   "delay_max": 111.0,
+   "Rhat": 2.005477097923632,
+   "before": 0,
+   "other": 0,
+   "pmax_pre": 0.4265621469157445,
+   "po_max": 0.9297124221970237,
+   "name": "rest, 30 ohm, cell of the twin",
+   "Req": 3.3333333333333335,
+   "onset": 1800,
+   "dur": 7205
+  },
+  {
+   "found": 0.3,
+   "found_any": 0.3,
+   "delay": 539.0,
+   "delay_min": 477.0,
+   "delay_max": 945.0,
+   "Rhat": 3.3221627677844427,
+   "before": 0,
+   "other": 0,
+   "pmax_pre": 0.4265621469157445,
+   "po_max": 0.9313539293242407,
+   "name": "rest, 100 ohm, cell of the twin",
+   "Req": 11.11111111111111,
+   "onset": 1800,
+   "dur": 7146
+  }
+ ]
+}
