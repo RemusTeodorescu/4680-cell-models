@@ -43,3 +43,17 @@
 - All values of groups 2 and 3 in `ageing_cycles.csv` are unchanged against the second cleaning.
 - All 100 data files reread from disk; 430 MB.
 - The fault of the recorded discharge current known from groups 2 and 3 also occurs in group 1 (C4, C5 and C9, late in the test).
+
+# Checks of C12 to C15, C33 and C34 (28 Dec 2026)
+
+| cell | reference tests | with removed discharges | ageing cycles | full charges | largest difference, integrated current against counter (Ah) |
+|:--|--:|--:|--:|--:|--:|
+| C12 | 46 | 29 | 2,250 | 92 | 0.005 |
+| C13 | 42 | 42 | 2,054 | 84 | 0.005 |
+| C14 | 40 | 40 | 2,000 | 80 | 0.005 |
+| C15 | 40 | 40 | 1,994 | 80 | 0.005 |
+| C33 | 46 | 45 | 2,289 | 92 | 0.006 |
+| C34 | 43 | 43 | 2,149 | 88 | below 0.03; 3.88 in one charge with a 559 s pause |
+
+- 67 of 68 raw tests read; the other one has no records and belongs to C32.
+- `extract_folder.py` (Python reader for Windows) gives the same rows as `xlsxrows.c` on two sheets of one workbook.

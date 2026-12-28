@@ -1,7 +1,7 @@
 file,columns,unit,meaning
-cells.csv,"cell, group, cycler_channel",,"cell name, test group (1, 2 or 3), cycler unit-channel"
+cells.csv,"cell, group, cycler_channel",,"cell name, test group (1 to 4), cycler unit-channel"
 cells.csv,charging,,fast-charge method as measured
-cells.csv,"T_chamber_stated_degC, T_cell_rest_median_degC",degC,stated chamber temperature; median cell temperature in the 1 h rests
+cells.csv,"T_chamber_stated_degC, T_cell_rest_median_degC",degC,stated chamber temperature (empty: not stated); median cell temperature in the 1 h rests
 cells.csv,"pulse_on_s, pulse_off_s, pulse_current_A","s, A",pulse shape measured from the 0.1 s records
 cells.csv,"reference_tests, reference_tests_with_removed_discharges, ageing_cycles, ageing_cycles_with_fault",,counts
 cells.csv,"Q_0p5C_first_Ah, Q_0p5C_last_Ah",Ah,capacity at the first and last reference test
