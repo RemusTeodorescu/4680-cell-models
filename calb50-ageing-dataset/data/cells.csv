@@ -1,4 +1,5 @@
 cell,group,cycler_channel,charging,T_chamber_stated_degC,T_cell_rest_median_degC,pulse_on_s,pulse_off_s,pulse_current_A,first_day,last_day,reference_tests,reference_tests_with_removed_discharges,ageing_cycles,ageing_cycles_with_fault,Q_0p5C_first_Ah,Q_0p5C_last_Ah,cycler_tests,drive_cycle,Q_2C_first_Ah,Q_2C_last_Ah
+C3,1,,constant current 100 A,35,,,,,2022-12-09,2023-08-04,0,0,2115,0,,,,WLTP,43.1,37.34
 C4,1,,constant current 100 A,35,,,,,2022-12-09,2023-08-04,0,0,1958,38,,,,WLTPBP,41.9,36.43
 C5,1,,constant current 100 A,35,,,,,2022-12-09,2023-08-04,0,0,2001,756,,,,WLTPBP,42.4,36.03
 C6,1,,"pulsed 200 A, 0.5 s on / 0.5 s off",35,,0.5,0.5,200.0,2022-12-09,2023-08-04,0,0,1956,0,,,,WLTP,43.51,36.01
