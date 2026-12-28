@@ -29,6 +29,7 @@
 
 | cell | cycles | missing cycles | discharge removed | charge removed | median balance (corrected) | largest difference, 0.1 s records integrated against counter (Ah) |
 |:--|--:|--:|--:|--:|--:|--:|
+| C3 | 2115 | 0 | 0 | 0 | 0.996 | 0.003 |
 | C4 | 1958 | 0 | 38 | 0 | 1.003 | 0.003 |
 | C5 | 2001 | 0 | 756 | 0 | 1.002 | 0.003 |
 | C6 | 1956 | 0 | 0 | 0 | 0.989 | 0.008 |
@@ -36,9 +37,9 @@
 | C8 | 2468 | 0 | 14 | 1 | 0.994 | 0.008 |
 | C9 | 2040 | 0 | 333 | 0 | 0.995 | 0.008 |
 
-- 1,328 raw files read, no error. Overlapping files of C8 (cycles 1951 to 1953) used once.
-- Counted charge against the laboratory's summary table: 12,057 cycles, difference within 0.01 Ah; highest temperature identical.
+- 1,540 raw files read, no error. Overlapping files of C8 (cycles 1951 to 1953) used once.
+- Counted charge against the laboratory's summary table: 14,172 cycles, difference within 0.01 Ah; highest temperature identical.
 - C23 and C24: 248 and 909 cycles at the lower level of the charge counter; compared with the discharge of the same cycles in C24 (cycles 1 to 250), the lower level is right (balance 1.004) and the usual level too high (0.955).
 - All values of groups 2 and 3 in `ageing_cycles.csv` are unchanged against the second cleaning.
-- All 96 data files reread from disk; 407 MB.
+- All 100 data files reread from disk; 430 MB.
 - The fault of the recorded discharge current known from groups 2 and 3 also occurs in group 1 (C4, C5 and C9, late in the test).

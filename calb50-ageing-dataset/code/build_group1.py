@@ -87,7 +87,7 @@ def tables(out, R):
         if jump.any(): lg.append((c, 'ageing_cycles.csv', 'T_max_degC, T_fast_charge_degC', x.age_cycle[jump].min(), x.age_cycle[jump].max(), int(jump.sum()), 'temperature jump above 3 K within 1 s'))
         cc = c in CHG; zc.append(dict(cell=c, group=1, charging=CHG.get(c, PCC_TEXT), T_chamber_stated_degC=35, pulse_on_s=np.nan if cc else .5, pulse_off_s=np.nan if cc else .5, pulse_current_A=np.nan if cc else 200., first_day=str(ts(x.start.iloc[0]).date()), last_day=str(ts(x.end.iloc[-1]).date()),
                        reference_tests=0, reference_tests_with_removed_discharges=0, ageing_cycles=len(x), ageing_cycles_with_fault=int(bad.sum()), cycler_tests=np.nan, drive_cycle=DIS.get(c, 'WLTPBP'), Q_2C_first_Ah=round(x.Q_charged_corr_Ah.iloc[0], 2), Q_2C_last_Ah=round(x.Q_charged_corr_Ah.iloc[-1], 2)))
-    z['drive_cycle'] = 'WLTP'
+    z['drive_cycle'] = z.drive_cycle.fillna('WLTP') if 'drive_cycle' in z else 'WLTP'
     for d, f, n in ((a, 'ageing_cycles.csv', new), (z, 'cells.csv', [pd.DataFrame(zc)]), (l, 'removed_faulty_records.csv', [pd.DataFrame(lg, columns=l.columns)])):
         e = pd.concat([*n, d], ignore_index=True); e = e[[*d.columns, *[k for k in e.columns if k not in d.columns]]]; e['_k'] = e.cell.map(key); e = e.sort_values('_k', kind='stable').drop(columns='_k')
         for k in ('cycler_tests', 'reference_tests', 'ageing_cycles', 'values', 'group'):
