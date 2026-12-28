@@ -24,3 +24,21 @@
 - All 69 files reread from disk; 299 MB.
 - **Expectations not met (new cells):** C19 2 of 14 and C20 8 of 16 faulty (expected more than half); C28 0 of 35 (expected all), C31 36 of 36 (expected clean at first). The fault does not follow the cycler unit.
 - **Assumption only partly held:** charges were assumed unaffected by the fault; in C27 they rise by up to 7 Ah when the fault starts (rule 4).
+
+# Checks of group 1 and of the third cleaning (28 Dec 2026)
+
+| cell | cycles | missing cycles | discharge removed | charge removed | median balance (corrected) | largest difference, 0.1 s records integrated against counter (Ah) |
+|:--|--:|--:|--:|--:|--:|--:|
+| C4 | 1958 | 0 | 38 | 0 | 1.003 | 0.003 |
+| C5 | 2001 | 0 | 756 | 0 | 1.002 | 0.003 |
+| C6 | 1956 | 0 | 0 | 0 | 0.989 | 0.008 |
+| C7 | 2845 | 0 | 1 | 0 | 0.988 | 0.008 |
+| C8 | 2468 | 0 | 14 | 1 | 0.994 | 0.008 |
+| C9 | 2040 | 0 | 333 | 0 | 0.995 | 0.008 |
+
+- 1,328 raw files read, no error. Overlapping files of C8 (cycles 1951 to 1953) used once.
+- Counted charge against the laboratory's summary table: 12,057 cycles, difference within 0.01 Ah; highest temperature identical.
+- C23 and C24: 248 and 909 cycles at the lower level of the charge counter; compared with the discharge of the same cycles in C24 (cycles 1 to 250), the lower level is right (balance 1.004) and the usual level too high (0.955).
+- All values of groups 2 and 3 in `ageing_cycles.csv` are unchanged against the second cleaning.
+- All 96 data files reread from disk; 407 MB.
+- The fault of the recorded discharge current known from groups 2 and 3 also occurs in group 1 (C4, C5 and C9, late in the test).

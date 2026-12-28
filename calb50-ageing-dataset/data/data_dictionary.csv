@@ -1,5 +1,5 @@
 file,columns,unit,meaning
-cells.csv,"cell, group, cycler_channel",,"cell name, test group (2 or 3), cycler unit-channel"
+cells.csv,"cell, group, cycler_channel",,"cell name, test group (1, 2 or 3), cycler unit-channel"
 cells.csv,charging,,fast-charge method as measured
 cells.csv,"T_chamber_stated_degC, T_cell_rest_median_degC",degC,stated chamber temperature; median cell temperature in the 1 h rests
 cells.csv,"pulse_on_s, pulse_off_s, pulse_current_A","s, A",pulse shape measured from the 0.1 s records
@@ -20,7 +20,7 @@ reference_tests/*.parquet,at_0p1s,,true for records kept at 0.1 s
 fast_charge_curves/*.parquet,"age_cycle, part",,ageing cycle; pulsed or constant-current part of the fast charge
 fast_charge_curves/*.parquet,"Q_Ah, t_s","Ah, s","charge at the bin centre (0.5 Ah bins) and time of the bin start, both from the start of the fast charge"
 fast_charge_curves/*.parquet,"I_A, V_mean, V_max, V_min, T_cell, records","A, V, V, V, degC","mean current, mean/highest/lowest voltage and mean temperature in the bin; number of 0.1 s records"
-fast_charge_0p1s/*.parquet,"age_cycle, cycles_before, time, type, I, V, Q, T_cell",,0.1 s records of the first fast charge after each reference test
+fast_charge_0p1s/*.parquet,"age_cycle, cycles_before, time, type, I, V, Q, T_cell",,0.1 s records of the first fast charge after each reference test (group 1: every 50 cycles)
 steps/*.parquet,"records, I_mean, I_min, I_max, V_start, V_end, V_min, V_max","-, A, V",step statistics
 steps/*.parquet,"Q_charged, Q_discharged",Ah,charge and discharge of the step as recorded
 steps/*.parquet,"plan_I, plan_time","A, s",programmed current and duration
@@ -29,3 +29,10 @@ ageing_cycles.csv,"age_cycle, start, Q_charged_Ah, Q_discharged_Ah, balance",Ah,
 ageing_cycles.csv,"T_max_degC, fast_charge_minutes, fault","degC, min","highest temperature, duration of the fast charge, faults found"
 removed_periods.csv,"reason, start, end, steps, ageing_cycle_first, ageing_cycle_last, reference_tests",,one row per period of removed steps (gaps of more than 3 days start a new period)
 precondition/precondition_tests.parquet,"cell, time, cycler_step, type, I, V, Q, T_cell",,precondition tests of C17 to C24
+removed_faulty_records.csv,"cell, file, what, ageing_cycle_first, ageing_cycle_last, values, reason",,values removed in the second cleaning step (27 December 2026)
+cells.csv,"drive_cycle, Q_2C_first_Ah, Q_2C_last_Ah",Ah,"drive cycle; group 1: first and last charge of the fast charge, corrected for unrecorded time"
+ageing_cycles.csv,"Q_charged_clock_Ah, Q_discharged_clock_Ah",Ah,group 1: charge and discharge with the unrecorded time filled at the mean current of the step; balance of group 1 is their ratio
+ageing_cycles.csv,T_fast_charge_degC,degC,group 1: mean cell temperature during the fast charge
+charge_counter_two_levels.csv,"mean_current_recorded_A, neighbour_level_over_recorded","A, -",C23 and C24: cycles at the lower of two levels of the charge counter; level of the neighbouring cycles divided by the recorded one
+full_cycles_0p1s/*.parquet,"age_cycle, time, type, I, V, Q, T_cell",,"group 1: 0.1 s records of a whole cycle, every 100 cycles; Q counts from the start of each step; type is the label of the export, wrong in some late cycles"
+steps/*.parquet,lost_s,s,group 1: clock time minus recorded time of the step
