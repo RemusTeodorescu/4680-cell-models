@@ -1,27 +1,13 @@
 cell,file,what,ageing_cycle_first,ageing_cycle_last,values,reason
-C25,reference_tests,records,200,1900,27,exact duplicate record
-C27,reference_tests,records,50,50,1,exact duplicate record
-C27,reference_tests,records of the full 0.5C charges,550,1905,452327,reference charge too high (16 % step against the fast charge of the same cell)
-C27,steps,valid = false,550,1905,56,reference charge too high (16 % step against the fast charge of the same cell)
-C28,reference_tests,records,50,2179,28,exact duplicate record
-C29,reference_tests,records,50,3273,18,exact duplicate record
-C29,reference_tests,T_cell,2572,2822,288519,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
-C29,fast_charge_curves,T_cell,2523,2859,22340,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
-C29,fast_charge_0p1s,T_cell,2523,2823,82673,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
-C29,steps,"T_mean, T_min, T_max",2523,2859,1914,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
-C30,reference_tests,records,0,200,4,exact duplicate record
-C30,reference_tests,T_cell,50,2329,1031736,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
-C30,fast_charge_curves,T_cell,1,2329,179119,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
-C30,fast_charge_0p1s,T_cell,1,2301,644723,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
-C30,steps,"T_mean, T_min, T_max",1,2329,13440,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
-C32,reference_tests,records,450,450,1,exact duplicate record
-C32,reference_tests,T_cell,0,2550,1283804,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
-C32,fast_charge_curves,records,2013,2596,48036,ageing cycle: recorded current 4/3 of the real current (voltage curve of the fast charge stretched by 0.75)
-C32,fast_charge_curves,T_cell,1,2012,158519,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
-C32,fast_charge_0p1s,records,2051,2551,162744,ageing cycle: recorded current 4/3 of the real current (voltage curve of the fast charge stretched by 0.75)
-C32,fast_charge_0p1s,T_cell,1,2001,580628,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
-C32,steps,valid = false,2013,2596,2754,ageing cycle: recorded current 4/3 of the real current (voltage curve of the fast charge stretched by 0.75)
-C32,steps,"T_mean, T_min, T_max",0,2596,14990,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C4,ageing_cycles.csv,"Q_discharged_Ah, Q_discharged_clock_Ah, balance",1921,1958,38,charge balance of the cycle outside 0.97 to 1.03
+C5,ageing_cycles.csv,"Q_discharged_Ah, Q_discharged_clock_Ah, balance",1246,2001,755,charge balance of the cycle outside 0.97 to 1.03
+C5,ageing_cycles.csv,"Q_discharged_Ah, Q_discharged_clock_Ah, balance",1454,1454,1,gap of more than 60 s inside the step; charge balance of the cycle outside 0.97 to 1.03
+C6,ageing_cycles.csv,"T_max_degC, T_fast_charge_degC",1428,1428,1,temperature jump above 3 K within 1 s
+C7,ageing_cycles.csv,"Q_discharged_Ah, Q_discharged_clock_Ah, balance",2764,2764,1,charge balance of the cycle outside 0.97 to 1.03
+C8,ageing_cycles.csv,"Q_discharged_Ah, Q_discharged_clock_Ah, balance",2396,2468,12,charge balance of the cycle outside 0.97 to 1.03
+C8,ageing_cycles.csv,"Q_discharged_Ah, Q_discharged_clock_Ah, balance",2441,2441,1,charge balance of the cycle outside 0.97 to 1.03; step missing
+C8,ageing_cycles.csv,"Q_discharged_Ah, Q_discharged_clock_Ah, balance",2372,2372,1,gap of more than 60 s inside the step; charge balance of the cycle outside 0.97 to 1.03
+C9,ageing_cycles.csv,"Q_discharged_Ah, Q_discharged_clock_Ah, balance",1708,2040,333,current of the 100 A discharges recorded as zero; charge balance of the cycle outside 0.97 to 1.03
 C17,ageing_cycles.csv,"Q_discharged_Ah, balance",2,1710,10,discharge charge of a cycle with faulty discharge current
 C18,ageing_cycles.csv,"Q_discharged_Ah, balance",365,934,9,discharge charge of a cycle with faulty discharge current
 C19,ageing_cycles.csv,"Q_discharged_Ah, balance",354,1401,285,discharge charge of a cycle with faulty discharge current
@@ -30,19 +16,42 @@ C21,ageing_cycles.csv,"Q_discharged_Ah, balance",647,1353,606,discharge charge o
 C22,ageing_cycles.csv,"Q_discharged_Ah, balance",486,1001,511,discharge charge of a cycle with faulty discharge current
 C23,ageing_cycles.csv,"Q_discharged_Ah, balance",3,3006,2993,discharge charge of a cycle with faulty discharge current
 C24,ageing_cycles.csv,"Q_discharged_Ah, balance",2,3698,3399,discharge charge of a cycle with faulty discharge current
+C25,reference_tests,records,200,1900,27,exact duplicate record
 C25,ageing_cycles.csv,"Q_discharged_Ah, balance",1271,2500,1164,discharge charge of a cycle with faulty discharge current
 C26,ageing_cycles.csv,"Q_discharged_Ah, balance",1,2200,2200,discharge charge of a cycle with faulty discharge current
+C27,reference_tests,records,50,50,1,exact duplicate record
+C27,reference_tests,records of the full 0.5C charges,550,1905,452327,reference charge too high (16 % step against the fast charge of the same cell)
+C27,steps,valid = false,550,1905,56,reference charge too high (16 % step against the fast charge of the same cell)
 C27,ageing_cycles.csv,"Q_discharged_Ah, balance",2,1955,1930,discharge charge of a cycle with faulty discharge current
+C27,reference_tests.csv,Q_charge_0p5C_Ah,550,1905,28,reference charge too high (16 % step against the fast charge of the same cell)
+C28,reference_tests,records,50,2179,28,exact duplicate record
 C28,ageing_cycles.csv,"Q_discharged_Ah, balance",2,2959,2818,discharge charge of a cycle with faulty discharge current
+C29,reference_tests,records,50,3273,18,exact duplicate record
+C29,reference_tests,T_cell,2572,2822,288519,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C29,fast_charge_curves,T_cell,2523,2859,22340,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C29,fast_charge_0p1s,T_cell,2523,2823,82673,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C29,steps,"T_mean, T_min, T_max",2523,2859,1914,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
 C29,ageing_cycles.csv,"Q_discharged_Ah, balance",845,3226,1251,discharge charge of a cycle with faulty discharge current
-C30,ageing_cycles.csv,"Q_discharged_Ah, balance",483,3129,2594,discharge charge of a cycle with faulty discharge current
-C31,ageing_cycles.csv,"Q_discharged_Ah, balance",1,1758,1757,discharge charge of a cycle with faulty discharge current
-C32,ageing_cycles.csv,"Q_discharged_Ah, balance",687,2596,1358,discharge charge of a cycle with faulty discharge current
 C29,ageing_cycles.csv,T_max_degC,2523,2859,337,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C29,reference_tests.csv,T_cell_rest_degC,2572,2822,6,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C30,reference_tests,records,0,200,4,exact duplicate record
+C30,reference_tests,T_cell,50,2329,1031736,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C30,fast_charge_curves,T_cell,1,2329,179119,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C30,fast_charge_0p1s,T_cell,1,2301,644723,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C30,steps,"T_mean, T_min, T_max",1,2329,13440,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C30,ageing_cycles.csv,"Q_discharged_Ah, balance",483,3129,2594,discharge charge of a cycle with faulty discharge current
 C30,ageing_cycles.csv,T_max_degC,1,2329,2329,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C30,reference_tests.csv,T_cell_rest_degC,50,2329,47,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C31,ageing_cycles.csv,"Q_discharged_Ah, balance",1,1758,1757,discharge charge of a cycle with faulty discharge current
+C32,reference_tests,records,450,450,1,exact duplicate record
+C32,reference_tests,T_cell,0,2550,1283804,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C32,fast_charge_curves,records,2013,2596,48036,ageing cycle: recorded current 4/3 of the real current (voltage curve of the fast charge stretched by 0.75)
+C32,fast_charge_curves,T_cell,1,2012,158519,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C32,fast_charge_0p1s,records,2051,2551,162744,ageing cycle: recorded current 4/3 of the real current (voltage curve of the fast charge stretched by 0.75)
+C32,fast_charge_0p1s,T_cell,1,2001,580628,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C32,steps,valid = false,2013,2596,2754,ageing cycle: recorded current 4/3 of the real current (voltage curve of the fast charge stretched by 0.75)
+C32,steps,"T_mean, T_min, T_max",0,2596,14990,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
+C32,ageing_cycles.csv,"Q_discharged_Ah, balance",687,2596,1358,discharge charge of a cycle with faulty discharge current
 C32,ageing_cycles.csv,T_max_degC,1,2596,2596,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
 C32,ageing_cycles.csv,"Q_charged_Ah, fast_charge_minutes, balance, Q_discharged_Ah",2013,2596,584,ageing cycle: recorded current 4/3 of the real current (voltage curve of the fast charge stretched by 0.75)
-C27,reference_tests.csv,Q_charge_0p5C_Ah,550,1905,28,reference charge too high (16 % step against the fast charge of the same cell)
-C29,reference_tests.csv,T_cell_rest_degC,2572,2822,6,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
-C30,reference_tests.csv,T_cell_rest_degC,50,2329,47,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
 C32,reference_tests.csv,T_cell_rest_degC,0,2550,52,"temperature: sensor not in contact (no response of the pulse voltage, no warming in the fast charge)"
