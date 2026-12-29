@@ -1,6 +1,7 @@
-audit,cell,model,measured,residual_pct
-mass,NMC,332.8,355.9,6.48
-mass,LFP,332.0,332.0,-0.00
-capacity,LFP,15.488,15.410,0.51
-winding,NMC,331.0,326.7,1.30
-winding,LFP,2.296,2.273,0.99
+audit,cell,model,measured,unit,residual_pct
+cell mass,NMC,332.8,355.9,g,+6.48
+cell mass,LFP,332.0,332.0,g,0.00
+cell capacity at C/3,NMC,22.46,22.40,Ah,+0.28
+cell capacity,LFP,15.488,15.410,Ah,+0.51
+electrode length,NMC,331.0,326.7,cm,+1.30
+roll radius,LFP,2.296,2.273,cm,+0.99

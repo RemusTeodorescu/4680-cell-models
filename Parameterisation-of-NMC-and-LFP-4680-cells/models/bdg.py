@@ -1,7 +1,7 @@
 """Metadata organised into the Battery Data Genome's three tiers.
 
-    python bdg.py                  # print the tiers
-    python bdg.py --csv out/       # write metadata_{primary,secondary,tertiary}.csv
+    python models/bdg.py                          # print the tiers
+    python models/bdg.py --csv data/parameters    # write metadata_{primary,secondary,tertiary}.csv
 
 WHY TIERS AND NOT A FORMAT
 --------------------------
@@ -62,11 +62,13 @@ import argparse
 import csv
 from pathlib import Path
 
+import byd4680_params as B
 import byd_parts as BP
 import byd_stack as BS
 import gw4680 as G
 import parts4680 as PT
 import stack4680 as S4
+from export_params import Q_NMC_C3
 
 CITATION = ("Ward et al., Principles of the Battery Data Genome, "
             "Joule 6, 2253-2271 (2022), doi:10.1016/j.joule.2022.08.008")
@@ -85,10 +87,13 @@ def primary():
              nominal_voltage_V="3.70",
              mass_g="355.9",
              data_generator="Teodorescu, Aalborg University",
-             data_source="Ank et al. 2023, JES 170 120536 (CC BY 4.0)",
+             data_source=("Ank et al. 2023, JES 170 120536 (CC BY 4.0) and "
+                          "raw data doi:10.14459/2023mp1725661 (CC BY 4.0)"),
              objective=("identify a DFN + thermal parameter set and audit it "
                         "against independently measured quantities"),
-             tests="none performed here; parameters identified from literature"),
+             tests=("none performed here; calibrated and tested on the 1C and "
+                    "2C charges, the current steps and the C/20 and C/3 "
+                    "cycles of Ank et al.")),
         dict(cell_id="LFP-FC4680-LIU2025",
              manufacturer="BYD", model="FC4680",
              form_factor="cylindrical 46.3 x 80.2 mm",
@@ -98,9 +103,10 @@ def primary():
              mass_g=f"{BS.M_CELL:.1f}",
              data_generator="Teodorescu, Aalborg University",
              data_source="Liu et al. 2025, JES 172 110536 (CC BY 4.0)",
-             objective=("identify geometry and thermal network; validate the "
-                        "axial gradient by a two-configuration experiment"),
-             tests="axial-gradient protocol specified; not yet performed"),
+             objective=("identify a DFN + thermal parameter set and audit it "
+                        "against independently measured quantities"),
+             tests=("1C and 2C discharges to 2.0 V at 25 degC with three can "
+                    "temperatures, cells c1 (two fixtures), c2 and c3")),
     ]
 
 
@@ -126,14 +132,16 @@ def secondary():
 
     add(N, "cathode_length", G.WIND_LENGTH * 10, "mm", "M")
     add(N, "cathode_coating_per_side", G.T_CATHODE * 1e4, "um", "M")
-    add(N, "anode_coating_per_side", G.T_ANODE * 1e4, "um", "E")
+    add(N, "anode_coating_per_side", G.T_ANODE * 1e4, "um", "M")
     add(N, "cathode_porosity", 0.335, "-", "L")
-    add(N, "anode_porosity", 0.25, "-", "L")
+    add(N, "anode_porosity", 1.0 - G.EPS_S_ANODE, "-", "D from the loading")
     add(N, "collector_disk_thickness", PT.DISK_T * 10, "mm", "M")
     add(N, "insulator_thickness", PT.PLASTIC_T * 10, "mm", "M")
     add(N, "insulator_count", 1, "-", "M")
     add(N, "current_collection", "tabless", "-", "M")
     add(N, "core", "5 mm void, no mandrel", "-", "M")
+    add(N, "anode_capacity_from_loading", G.Q_ANODE_LOADING, "Ah", "D")
+    add(N, "anode_capacity_cycling", G.Q_ANODE_CYCLING, "Ah", "D from the C/20 curves")
     add(N, "N_P_ratio", m["N/P ratio [-]"], "-", "D")
 
     add(L, "cathode_height", BS.CATH_H * 10, "mm", "M")
@@ -173,13 +181,17 @@ def tertiary():
     # "field" is carried alongside the LaTeX symbol because a consumer of this
     # CSV needs a machine-readable parameter name; "$L_{\mathrm{Cu}}/2$" is
     # for a typesetter, not for a data pipeline.
-    for r in G.parameter_rows():
-        rows.append(dict(cell_id="NMC-4680-ANK2023",
-                         domain=r.get("group", ""),
-                         parameter=r.get("field", ""),
-                         symbol=r.get("symbol", ""),
-                         value=r.get("value", ""), unit=r.get("unit", ""),
-                         provenance=r.get("tag", ""), note=r.get("note", "")))
+    for cell, registry in (("NMC-4680-ANK2023", G.parameter_rows()),
+                           ("LFP-FC4680-LIU2025",
+                            B.parameter_rows() + B.lithiation_rows())):
+        for r in registry:
+            rows.append(dict(cell_id=cell,
+                             domain=r.get("group", ""),
+                             parameter=r.get("field", ""),
+                             symbol=r.get("symbol", "") or "",
+                             value=r.get("value", ""), unit=r.get("unit", ""),
+                             provenance=r.get("tag", ""),
+                             note=r.get("note", "")))
     n, b = PT.build_parts(disks="measured"), BP.build()
     for cell, p in (("NMC-4680-ANK2023", n), ("LFP-FC4680-LIU2025", b)):
         for k, u in (("G_roll_to_disk_neg", "W/K"),
@@ -206,6 +218,7 @@ def quality():
     cc = BS.capacity_consistency()
     jr = G.jelly_roll_consistency()
     con = BP.consistency()
+    q3 = 22.398                         # Ah, C/3 discharge of the cell of the thermal test
     return [
         dict(audit="cell mass", cell_id="NMC-4680-ANK2023",
              model=f"{c4['accounted']:.1f} g",
@@ -216,6 +229,11 @@ def quality():
              model=f"{accb:.1f} g", reference=f"{BS.M_CELL:.1f} g",
              residual_pct=f"{(BS.M_CELL-accb)/BS.M_CELL*100:+.2f}",
              reference_source="Liu et al. 2025 / public listings"),
+        dict(audit="cell capacity at C/3", cell_id="NMC-4680-ANK2023",
+             model=f"{Q_NMC_C3:.2f} Ah", reference=f"{q3:.2f} Ah",
+             residual_pct=f"{(Q_NMC_C3 - q3) / q3 * 100:+.2f}",
+             reference_source="Ank et al. 2023, raw data; not used in the "
+                              "calibration"),
         dict(audit="cell capacity", cell_id="LFP-FC4680-LIU2025",
              model=f"{cc['Q_from_cathode']:.3f} Ah",
              reference=f"{cc['Q_measured']:.3f} Ah",
@@ -280,12 +298,22 @@ def write_csv(outdir: Path):
             w.writeheader()
             w.writerows(rows)
         made.append(p.name)
+    # The same checks as plain numbers
+    with open(outdir / "closure_audits.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["audit", "cell", "model", "measured", "unit", "residual_pct"])
+        for r in quality():
+            (x, u), y = r["model"].split(), r["reference"].split()[0]
+            w.writerow([r["audit"], r["cell_id"][:3], x, y, u,
+                        r["residual_pct"].replace("-0.00", "0.00")])
+    made.append("closure_audits.csv")
     with open(outdir / "README_metadata.txt", "w") as fh:
         fh.write("Metadata organised into the three tiers proposed by:\n  "
                  + CITATION + "\n\n"
                  "  metadata_primary.csv    minimal mandatory record, per cell\n"
                  "  metadata_secondary.csv  cell and electrode design\n"
                  "  metadata_tertiary.csv   simulation model parameters\n"
+                 "  closure_audits.csv      the closure checks as plain numbers\n"
                  "  quality_audits.csv      closure audits: quality control on\n"
                  "                          the tertiary tier, against measurements\n"
                  "                          never used to build the parameter set\n\n"

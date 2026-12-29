@@ -1,43 +1,71 @@
 # Parameterisation of NMC and LFP 4680 cells for electrochemical and thermal modelling
 
-R. Teodorescu, N. A. Weinreich, B. Bilgin, Y. Zhuang, W. Prochazka
+R. Teodorescu, N. A. Weinreich, M. B. Bilgin, Y. Zhuang, W. Prochazka
 
-Preprint: arXiv (link added on announcement). Submitted to *Frontiers in Batteries and Electrochemistry* (2026).
+Preprint of the submitted version: [arXiv:2611.01938](https://arxiv.org/abs/2611.01938). Submitted to *Frontiers in Batteries and
+Electrochemistry* (2026), in revision. The files in this folder are **version 1.3** (29 December 2026) and belong to the revised manuscript.
 
 ## Abstract
 
-An electrochemical–thermal model of the 4680 cylindrical cell is presented: a Doyle–Fuller–Newman model of the electrode stack coupled to a two-node thermal balance of the roll and the can (a thermal DFN, TDFN), solved by an implicit finite-volume scheme. Two cells are parameterised from teardown geometry and open literature, with every value tagged by provenance: the Tesla NMC811/graphite tabless cell and the BYD FC4680 LiFePO₄ multi-tab cell. The reaction heat is evaluated at the open-circuit potential of the particle-mean concentration, which restores the heat of mixing. Both sets are calibrated in the same way: the fixture is identified from the measurement alone, and a few effective parameters are adjusted by a Nelder–Mead minimisation of a normalised least-squares cost. For the NMC cell, against the open 1C and 2C charge test of Ank et al., calibrating the cathode diffusion time, its activation energy, the anode window and a contact heat of 0.94 mΩ outside the voltage path brings the model within 0.52 and 1.46 K of the measured mean can temperature, the contact heat matching the authors’ estimate for their holder. For the LFP cell, discharges at 1C and 2C to 2.0 V were measured on the authors’ bench; the fixture conductance, 0.337 W/K, follows from the energy balance over a full cycle and the heat capacity, 277 J/K, from the cooling. The transferred open-circuit potential of the cathode lacks the end-of-lithiation drop of LiFePO₄; with the drop restored and its width identified from the test, the calibrated set follows the can temperature within 0.44 K (1C) and 0.76 K (2C) over the whole discharge and reproduces the peaks, 14.1 against 15.0 K and 26.6 against 26.6 K, and the relaxation after cut-off. What remains for both cells is what a single can node and a single representative particle do not describe: the axial gradient of the NMC can under contact heating, and a gradual decline of the LFP voltage before the knee at 2C, of up to 90 mV, which points to the distribution of particle states in the electrode.
+Large cylindrical 4680 lithium-ion cells are difficult to cool, and their design needs models that couple electrochemistry and
+temperature. Complete parameter sets with a documented origin are not available. This work gives such sets for two commercial
+4680 cells, a tabless NMC811/graphite cell and a multi-tab LFP/graphite cell. An established Doyle–Fuller–Newman model is
+coupled to a thermal balance of the electrode roll and can. The parameters come from teardown, literature and consistency checks
+of mass, capacity and winding, and the origin of each value is recorded. Four (NMC) and three (LFP) effective parameters are
+calibrated at 1C and 2C with 95 % intervals, and searches from random starting points confirm the result. Voltage, charge and
+can temperature were measured in this work for the LFP cell and are taken from published raw data for the NMC cell. The
+calibrated models reproduce the mean can temperature within 0.7 and 2.1 K and the voltage within 28 and 38 mV for the LFP cell
+(1C and 2C, root-mean-square), within 0.6 and 1.3 K and 6 and 19 mV for the NMC cell, and the charge within 0.25 Ah. On unused
+data, the LFP set reproduces the temperature of a second cell equally well, and the NMC set gives pulse resistances with a root-
+mean-square error of 9 %. The LFP temperature error at 2C comes mainly from a voltage decline that the model does not describe.
+Use outside the tested conditions requires further validation.
 
-| Cell | Chemistry | Source of geometry |
+| Cell | Chemistry | Geometry from | Electrochemistry from | Calibrated on |
+|---|---|---|---|---|
+| Tesla 4680 (tabless) | NMC811 / graphite | teardown of Ank et al. (2023) | potentials and capacities: raw data of Ank et al.; kinetics: O'Regan et al. (2022); rest: Chen et al. (2020) | 1C and 2C charges and current steps of Ank et al. |
+| BYD FC4680 (multi-tab) | LiFePO₄ / graphite | teardown of Liu et al. (2025) | About:Energy BPX set of an 18650 cell | 1C and 2C discharges of this work |
+
+Every parameter has a tag for its origin: `M` measured, `L` literature, `D` derived, `E` estimated or calibrated.
+
+### Calibrated values of version 1.3, with 95 % intervals
+
+| Cell | Parameter | Value |
 |---|---|---|
-| Tesla 4680 (tabless) | NMC811 / graphite | published teardown (Ank et al. 2023) |
-| BYD FC4680 (multi-tab) | LiFePO4 / graphite | published teardown (Liu et al. 2025) |
-
-Every parameter carries a provenance tag: `M` measured, `L` literature, `D` derived, `E` estimated.
+| NMC | diffusion time of the cathode, r_s²/D_s | 4422 s (2800 to 6900) |
+| NMC | activation energy of the cathode diffusivity | 2.5 kJ/mol (0 to 10) |
+| NMC | factor on the Bruggeman transport efficiency, both electrodes | 0.541 (0.48 to 0.59) |
+| NMC | contact resistance of the test holder, heat only | 1.75 mΩ (1.4 to 2.0) |
+| LFP | factor on the transferred cathode diffusivity | 0.73 (0.48 to 1.22) |
+| LFP | activation energy of the cathode diffusivity | 22.6 kJ/mol (4 to 38) |
+| LFP | width of the end-of-lithiation term of the cathode potential | 0.202 (0.15 to 0.26) |
 
 ## Contents
 
 | Folder | What it holds |
 |---|---|
-| `data/parameters/` | Both parameter sets in all formats: Battery Parameter eXchange JSON (`bpx_*.json`, loads directly into PyBaMM), tidy CSV and JSON with provenance tags and sources (`parameters_both_cells.*`, `parameters_nmc.csv`, `parameters_lfp.csv`), the closure checks (`closure_audits.csv`, `quality_audits.csv`) and the same content in three metadata tiers (`metadata_*.csv`, see `README_metadata.txt`) |
-| `data/bench/` | Bench test of the BYD FC4680 cell c1: 1C and 2C discharges to 2.0 V with rests; voltage, current and three can temperatures |
-| `data/ank2023_digitised/` | Measurements of Ank et al. (2023) on the Tesla 4680, digitised from their published figures, used for the NMC comparison |
-| `data/calibration/` | Logs and final runs of the calibration of both parameter sets |
-| `models/` | The thermal DFN (TDFN) model: finite-volume solver (`gw2d.py`, `ddfnt.py`) and the provenance-tagged parameter sets (`gw4680.py` NMC, `byd4680_params.py` LFP, with geometry and closure modules) |
-| `examples/` | `run_discharge.py`: a constant-current discharge of either cell |
+| `data/parameters/` | Both parameter sets: Battery Parameter eXchange JSON (`bpx_*.json`, loads directly into PyBaMM), CSV and JSON with tags and sources (`parameters_both_cells.*`, `parameters_nmc.csv`, `parameters_lfp.csv`), the measured potentials of the NMC cell (`potentials_nmc.csv`), the closure checks (`closure_audits.csv`, `quality_audits.csv`) and the same content in three metadata tiers (`metadata_*.csv`, see `README_metadata.txt`) |
+| `data/bench/` | Bench tests of the BYD FC4680, cells c1 (in two fixtures), c2 and c3: 1C and 2C discharges to 2.0 V with rests; voltage, current and three can temperatures |
+| `data/ank2023_processed/` | Curves of the Tesla 4680 from the raw data of Ank et al. (2023): electrode potentials, C/20 cycles, charges at 1C and 2C with can temperatures, resistances after current steps |
+| `data/ank2023_digitised/` | Values read from the figures of Ank et al. (2023), used in version 1.2 |
+| `data/calibration/` | Results and logs of the calibrations: searches, profiles of the cost, variants, model runs |
+| `calibration/` | The scripts of the calibration: preparation of the NMC data, electrode potentials and capacities, calibration of both cells |
+| `models/` | The thermal DFN: finite-volume solver (`gw2d.py`, `ddfnt.py`), its compiled version for one row along the winding (`fast_dfn.py`, `fast_dfn.c`), the parameter sets (`gw4680.py` NMC, `byd4680_params.py` LFP) with geometry and closure modules, and the export (`export_params.py`, `bdg.py`) |
+| `examples/` | `run_discharge.py`: a constant-current discharge of either cell; `compare_pybamm.py`: both sets in PyBaMM against this solver |
 
 ## Quick start
 
-Run the model from this folder (Python 3.10+, `pip install -r requirements.txt`):
+Run from this folder (Python 3.10+, `pip install -r requirements.txt`; the compiled solver needs `gcc`):
 
 ```bash
-python examples/run_discharge.py lfp 1    # BYD FC4680, 1C, bench fixture
-python examples/run_discharge.py nmc 2    # Tesla 4680, 2C
+python examples/run_discharge.py lfp 1           # BYD FC4680, 1C, bench fixture
+python examples/run_discharge.py nmc 2 --fast    # Tesla 4680, 2C, compiled solver
+python calibration/calibrate_nmc.py              # cost and errors of the NMC set, and the tests on unused data
+python calibration/calibrate_lfp.py              # the same for the LFP set
 ```
 
-Each run takes one to two minutes and writes voltage, current and roll and can temperature to a CSV file.
-The parameter sets carry the calibrated values of the paper; the paper's runs use the measured test
-currents and a finer grid.
+A run takes about 40 s with the reference solver and well below 1 s with the compiled one. The two calibration scripts print the errors
+given in the paper in about 10 s. With `--starts 20` they repeat the searches from random starting points and with `--profiles` the
+intervals (minutes to about 20 minutes, depending on the number of processors).
 
 Or load a parameter set into PyBaMM:
 
@@ -46,10 +74,29 @@ import pybamm
 params = pybamm.ParameterValues.create_from_bpx("data/parameters/bpx_lfp_fc4680.json")
 ```
 
+The BPX format has no field for the series resistance, the contact heat of the test holder and the thermal balance of the wound cell.
+Their values are in the header of each file and in the tables.
+
+## Range of use
+
+The sets are valid for these cells, near room temperature and up to 2C. The LFP set has no hysteresis between charge and discharge. At
+rates above 1C the NMC set should be used with a thermal model: at a constant 25 °C the salt in the cathode is depleted early in a 2C
+discharge. The calibrated values are effective values of this model. Several of them are correlated, so they should be used together.
+
+## Versions
+
+- **1.3** (29 Dec 2026, revised paper). NMC: potentials measured on the electrodes of this cell, capacities and windows from the C/20
+  curves, kinetics of O'Regan et al. (2022), calibration of four parameters on the raw data of Ank et al., resolved particles. LFP:
+  three calibrated parameters instead of six, contact heat in the energy balance of the fixture. Both: least squares from random
+  starting points with 95 % intervals.
+- 1.2 (1 Oct 2026, submitted paper). Calibration on digitised can temperatures (NMC) and on the bench test (LFP).
+- 1.1 (27 Sep 2026). Effective solid conductivity ε_s·σ in the BPX files instead of σ.
+
+Version 1.2 is in the history of this repository (commit `33942ac` and earlier).
+
 ## Licence
 
-Code (`models/`, `examples/`): MIT. Data and parameter sets: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), except
+Code (`models/`, `calibration/`, `examples/`): MIT. Data and parameter sets: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), except
 `data/parameters/bpx_lfp_fc4680.json`, which is CC BY-SA 4.0 because its electrochemistry is transferred
 from About:Energy's BPX parameterisation (see `data/parameters/LICENCE-bpx-lfp.md`).
-The digitised data of Ank et al. are derived from their CC BY 4.0 article; please also cite their work.
-
+The curves of Ank et al. are derived from their CC BY 4.0 article and data set; please also cite their work.

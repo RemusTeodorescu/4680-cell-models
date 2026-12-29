@@ -4,6 +4,20 @@
  2-D thermal-electrochemical (DFN + T) model, built on the solver in gw2d.py
 ================================================================================
 
+VERSION 1.3 (29 Dec 2026, revised paper).  The raw data of Ank et al. (2023,
+doi:10.14459/2023mp1725661) replace the values read from the published figures:
+the open-circuit potentials are those measured on the electrodes of this cell
+(data/parameters/potentials_nmc.csv), the capacity of the cycling graphite and
+the stoichiometry windows follow from the C/20 curves of the tested cell, and
+four parameters are calibrated on the 1C and 2C charges and on resistances after
+current steps (calibration/calibrate_nmc.py): the cathode diffusion time and its
+activation energy, one factor on the electrolyte transport in the electrodes, and
+the contact heat of the test holder.  The exchange current densities, their
+activation energies and the conductivity of the cathode are those of O'Regan et
+al. (2022) [S7], measured on the same LG M50 electrodes as the other transferred
+values.
+Version 1.2 (1 Oct 2026) used the potentials of Chen et al. (2020).
+
 This is a SECOND parameterisation of the same governing equations (Gu & Wang
 Eqs. 10, 13, 14, 17-25 with closures 3-9, 11, 12, 15, 16, 18, 19, 21, 26).  Not
 one line of the physics changes.  What changes is the chemistry, the transport
@@ -50,6 +64,10 @@ SOURCES
 [S6] Ank et al., "Lithium-Ion Cells in Automotive Applications: Tesla 4680
      Cylindrical Cell Teardown and Characterization", J. Electrochem. Soc. 170,
      120536 (2023).  Referenced for format-level geometry.
+[S7] O'Regan, Brosa Planella, Widanage, Kendrick, "Thermal-electrochemical
+     parameters of a high energy lithium-ion cylindrical battery",
+     Electrochim. Acta 425, 140700 (2022).  LG M50 21700, the cell of [S1].
+     https://doi.org/10.1016/j.electacta.2022.140700
 
 --------------------------------------------------------------------------------
 CS_MAX NOTE -- why two different values circulate, and which one is used here
@@ -58,18 +76,15 @@ CS_MAX NOTE -- why two different values circulate, and which one is used here
 The calibrated [S2] set instead uses 63104 and 33133, obtained by fitting the
 whole model to discharge curves.  Both are "Chen2020" in common usage.
 
-This file uses the MEASURED values for everything that determines capacity
-(cs_max, active fractions, thicknesses) and the CALIBRATED values for the
-kinetic and transport group (rs, Ds, m_ref), which were fitted together and are
-not separable.  The reason is a consistency test: with the measured cs_max, the
-independently reported 85 um cathode coating [S5] and the independently reported
-capacity of 22-25 Ah [S4, S5] agree without any tuning -- the model predicts
-5.04 mAh/cm^2 and 23.3 Ah.  With the calibrated cs_max the same 85 um coating
-would give 5.95 mAh/cm^2 and 27.5 Ah, above every reported 4680 capacity.
-
-Mixing two variants of one parameter set is not ideal and is flagged here
-rather than hidden.  If it matters for your use, the honest move is to refit
-Ds and m_ref against the measured cs_max.
+This file uses the MEASURED values.  The particle radii and the anode diffusivity
+belong to the fitted set and are kept.  The rate constants follow from exchange
+current densities at half lithiation [S7] and do not depend on this choice, and
+the cathode diffusivity is calibrated here.  The reason is a consistency test:
+with the measured cs_max, the independently reported 85 um cathode coating [S5]
+and the independently reported capacity of 22-25 Ah [S4, S5] agree without any
+tuning -- the model predicts 5.04 mAh/cm^2 and 23.3 Ah.  With the calibrated
+cs_max the same 85 um coating would give 5.95 mAh/cm^2 and 27.5 Ah, above every
+reported 4680 capacity.
 
 --------------------------------------------------------------------------------
 GEOMETRY: HOW A CYLINDRICAL JELLY ROLL BECOMES A 2-D SLAB
@@ -123,6 +138,7 @@ CGS units throughout (cm, s, A, V, mol, K, J, W), matching gw2d.py.
 
 from __future__ import annotations
 
+import os
 from dataclasses import replace
 from typing import Dict, List, Tuple
 
@@ -169,48 +185,91 @@ def dUdT_nmc811_oregan2022(theta):
 
 
 # Window averages of the two entropic functions, for the parameter tables and
-# as the constant fallback. Windows: the calibrated ones (THETA_* below),
-# graphite 0.02741-0.70063, NMC811 0.26379-0.88946.
-DUDT_NEG_AVG = float(np.mean(dUdT_graphite_oregan2022(np.linspace(0.02741, 0.70063, 2001))))
-DUDT_POS_AVG = float(np.mean(dUdT_nmc811_oregan2022(np.linspace(0.26379, 0.88946, 2001))))
+# as the constant fallback. Windows: THETA_* below.
+DUDT_NEG_AVG = float(np.mean(dUdT_graphite_oregan2022(np.linspace(0.002, 0.879057, 4001))))
+DUDT_POS_AVG = float(np.mean(dUdT_nmc811_oregan2022(np.linspace(0.265, 0.897408, 4001))))
 
-# Positive-electrode diffusion time tau_c = r_s^2 / D_s, s. [E]
-# CALIBRATED 1 Oct 2026 (paper 1 v2, Section 5.1) on the 1C/2C charge test of
-# Ank et al. (2023, Fig. 16): Nelder-Mead on the can temperature (mean of
-# cap/centre/bottom) and the charge at 4.2 V, together with EACT_DS_POS_CAL,
-# THETA_N0 and R_CONTACT_ANK below (data/calibration/nmc).
-# Result 8031 s, within x1.2 of the transferred Chen2020 group,
-# (5.22 um)^2 / 4.0e-15 m^2/s = 6812 s. The transferred set of the paper used
-# 700 s (TAU_C_POS_WORKING), chosen below the resistance-based heat of
-# About:Energy; the open thermal data revise that choice. The group, not D_s,
-# is the declared quantity: Ank et al. report 3-16 um cathode particles.
-TAU_C_POS = 8031.0
-TAU_C_POS_WORKING = 700.0      # the transferred set of paper 1 v2 (step 1)
-# Activation energy of the positive-electrode diffusivity, J/mol. [E]
-# Calibrated with TAU_C_POS (transferred set: 25 kJ/mol, a typical NMC value).
-EACT_DS_POS_CAL = 11.0e3
-# Holder contact resistance, heat only (I^2 R at the can node, outside the
-# voltage path), ohm. [E] Calibrated with TAU_C_POS; equals 0.5 mOhm per
-# terminal, the value Ank et al. estimate for their holder. A property of the
-# holder of the thermal test, not of the cell; zero in the plain parameter set.
-R_CONTACT_ANK = 0.94e-3
-
-# Stoichiometry windows, calibrated to the cut-off voltages (review B6,
-# author, 27 Sep 2026; Birkl et al. 2015, Schmalstieg et al. 2018). The
-# Chen2020 OCP functions and the electrode loadings are kept; the two 100 %-SOC
-# stoichiometries are solved so that OCV(100 %) = 4.2 V and a C/20 discharge to
-# 2.5 V delivers 22.31 Ah (Ank et al. 2023). p1_window_calibration.py. Checks
-# not used: C/3 gives 22.083 Ah against 22.078 measured (+0.02 %); the graphite
-# central dV/dQ peak falls at 19.6 Ah against about 14 Ah in Ank's DVA, which
-# the transferred graphite-SiOx OCP shape does not reproduce (Ank: no Si).
-THETA_N0, THETA_P0 = 0.70031, 0.26379          # [E] at 100 % SOC; anode 0.70063 from the window calibration, 0.70031 after the thermal calibration of 1 Oct 2026
-THETA_N_END, THETA_P_END = 0.02741, 0.88946    # [D] at 2.5 V, C/20
+# ---------------------------------------------------------------------------
+#  CALIBRATED VALUES, version 1.3 [E], with 95 % intervals
+# ---------------------------------------------------------------------------
+# Data: 1C and 2C charges of Ank et al. (2023) with voltage, charge and can
+# temperature, and the resistance 0.1 and 10 s after current steps (1C pulses at
+# 20, 40, 60, 80 % state of charge and 25 degC; end of the two charges at 46 and
+# 70 degC). Least squares from 20 random starting points, intervals from the
+# profiles of the cost (calibration/calibrate_nmc.py; paper, Sections 3.1 to 3.4).
+#
+# Positive-electrode diffusion time tau_c = r_s^2 / D_s, s: 2800 to 6900.
+# Chen et al. (2020): (5.22 um)^2 / 4.0e-15 m^2/s = 6812 s.
+TAU_C_POS = 4421.6
 TAU_C_POS_TRANSFERRED = (5.22e-4) ** 2 / 4.0e-11
-TAU_C_POS_BOUND = 1400.0
+# Activation energy of the positive-electrode diffusivity, J/mol: 0 to 10 kJ/mol
+# (0 is the lowest value allowed). [S7] measured 12 kJ/mol for the average.
+EACT_DS_POS_CAL = 2530.0
+# Factor on the Bruggeman transport efficiency of the electrolyte in both
+# electrodes: 0.48 to 0.59. Tortuosity 3.2 to 3.4 instead of 1.7 to 1.8.
+F_E = 0.5412
+# Holder contact resistance, heat only (I^2 R at the can node, outside the
+# voltage path), ohm: 1.4 to 2.0 mOhm. A property of the holder of the thermal
+# test, not of the cell; zero in the plain parameter set.
+R_CONTACT_ANK = 1.747e-3
+
+# ---------------------------------------------------------------------------
+#  KINETICS [L], O'Regan et al. (2022) [S7]
+# ---------------------------------------------------------------------------
+# Exchange current density at half lithiation, 25 degC and the initial salt
+# concentration, A/m^2 (fit at 25 degC in their Fig. 9), and activation energy,
+# J/mol (mean over the stoichiometry, their Section 3.3.2). The first measurement
+# of the same group [S1] corresponds to 0.31 and 2.8 A/m^2, 35 and 17.8 kJ/mol.
+I0_HALF_NEG, I0_HALF_POS = 1.0, 2.5
+EACT_I0_NEG, EACT_I0_POS = 54.8e3, 31.1e3
+# Electronic conductivity of the cathode coating, S/m. [S1] gave 0.18, on a
+# coating that was removed with adhesive tape.
+SIGMA_POS = 0.847
+
+
+def _m_ref(i0_half, cs_max, ce0=1.0e-3):
+    """Rate constant in CGS from the exchange current density at half lithiation:
+    i0 = m_ref sqrt(ce cs (cs_max - cs)) = m_ref sqrt(ce0) cs_max / 2."""
+    return i0_half * 1e-4 / (0.5 * cs_max * ce0 ** 0.5)
+
+# ---------------------------------------------------------------------------
+#  CAPACITY OF THE CYCLING GRAPHITE AND STOICHIOMETRY WINDOWS [D]
+# ---------------------------------------------------------------------------
+# Fit of the C/20 charge and discharge of the tested cell with the measured
+# potentials (calibration/nmc_electrodes.py): 25.76 Ah of cycling graphite,
+# against 33.20 Ah from the loading. 100 % state of charge: end of the C/20
+# charge to 4.2 V. 0 %: end of the C/20 discharge to 2.5 V.
+Q_ANODE_CYCLING, Q_ANODE_LOADING = 25.7587, 33.2026     # Ah
+THETA_N0, THETA_P0 = 0.879057, 0.265                    # at 100 % SOC
+THETA_N_END, THETA_P_END = 0.002, 0.897408              # at 0 % SOC
+
+
+def _load_potentials():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "parameters",
+                        "potentials_nmc.csv")
+    with open(path) as f:
+        rows = [x.split(",") for x in f if x[0] in "0123456789"]
+    return tuple(np.array([float(x[k]) for x in rows]) for k in (0, 1, 3))
+
+
+_THETA, _U_NEG, _U_POS = _load_potentials()
+
+
+def ocp_graphite_ank2023(theta):
+    """[M] Potential of the graphite anode of this cell type, V: three-electrode cell of
+    Ank et al. (2023) at C/43, mean of charge and discharge; extended above theta = 0.80."""
+    return np.interp(theta, _THETA, _U_NEG)
+
+
+def ocp_nmc811_ank2023(theta):
+    """[M] Potential of the NMC811 cathode of this cell type, V: three-electrode cell of
+    Ank et al. (2023) at C/43, mean of charge and discharge; extended above theta = 0.82."""
+    return np.interp(theta, _THETA, _U_POS)
 
 
 def ocp_nmc811_chen2020(theta):
     """[L] NMC811 positive-electrode OCP, `nmc_LGM50_ocp_Chen2020` [S1, S2].
+    Used in version 1.2; kept for comparison.
 
     Note the third and fourth terms nearly cancel (-17.7326 tanh(...) and
     +17.5842 tanh(...) with almost identical arguments): the fit encodes the
@@ -227,7 +286,8 @@ def ocp_nmc811_chen2020(theta):
 
 def ocp_graphite_chen2020(theta):
     """[L] Graphite negative-electrode OCP, `graphite_LGM50_ocp_Chen2020`
-    [S1, S2].  The LG M50 anode is graphite with a few percent SiOx; [S4]
+    [S1, S2].  Used in version 1.2; kept for comparison.
+    The LG M50 anode is graphite with a few percent SiOx; [S4]
     reports the 4680 anode as graphite with no silicon, so this fit is
     transferred with that caveat -- the silicon contribution mainly tilts the
     high-stoichiometry end of the curve."""
@@ -325,11 +385,12 @@ T_ANODE = _p("anode coating thickness", "M", 126.0 * UM, "cm",
              "the 258-268 um double-sided thickness less the 8 um foil. "
              "Until 27 Sep 2026 this was an [E] 110 um chosen for N/P = 1.15; "
              "N/P is now an output of the loadings.")
-# Anode solid fraction from the same loading: 19.5 mg/cm^2 over 126 um at the
+# Anode solid fraction from the same loading (the part that takes part in the
+# cycling is EPS_S_ANODE_CYCLING below): 19.5 mg/cm^2 over 126 um at the
 # composite solid density of 2.20 g/cm^3 (RHO_S["anode"]); porosity follows.
-# As in Chen2020, all anode solid is counted as active (binder not separated).
 ANODE_LOADING = 19.5e-3                                  # g/cm^2 per side [M]
 EPS_S_ANODE = ANODE_LOADING / (2.20 * T_ANODE)           # [D] 0.7035
+EPS_S_ANODE_CYCLING = EPS_S_ANODE * Q_ANODE_CYCLING / Q_ANODE_LOADING   # [D] 0.5458
 T_SEP = _p("separator thickness", "L", 12.0 * UM, "cm",
            "[S1] LG M50 value. [S4] notes the 4680 separator is ceramic-coated "
            "on the cathode side, which this does not capture.")
@@ -339,55 +400,19 @@ T_SEP = _p("separator thickness", "L", 12.0 * UM, "cm",
 #  LAYER STACK                                                                 #
 # ============================================================================ #
 # ---------------------------------------------------------------------------
-#  UTILISATION NOTE -- why theta_max is calibrated and nothing else is
+#  CAPACITY NOTE -- where the capacity of the cell comes from
 # ---------------------------------------------------------------------------
-#  The delivered capacity comes out of four factors:
+#  Areas, coating thicknesses, loadings and maximum concentrations are measured
+#  values. The stoichiometry windows and the part of the graphite that takes
+#  part in the cycling follow from the C/20 charge and discharge of the tested
+#  cell and the potentials measured on its electrodes, not from a capacity at
+#  C/3 or a higher rate. The C/3 capacity is therefore a check: 22.46 Ah of the
+#  calibrated set against 22.40 Ah measured on the same cell.
 #
-#      Q = eps_s * L * cs_max * (theta_max - theta0) * F * A
-#
-#  and against Ank et al.'s C/3 measurement of 22.078 Ah (sigma 186 mAh) the
-#  model as first written gave 23.038 Ah -- high by 4.3 %, which is 5.2 sigma.
-#  Something had to move. Which one is not a free choice:
-#
-#    A, the electrode area.  Ank MEASURE it. "The total length of the anode is
-#      3403 mm, which is 136 mm longer than the cathode" puts the cathode at
-#      3267 mm, which is exactly the WIND_LENGTH this module already carries.
-#      Overruling a caliper reading to fix a model is not available.
-#
-#    cs_max.  A crystallographic property of NMC811, measured in [S1] Table VII.
-#      Tuning it would also retract this module's own argument: it uses the
-#      MEASURED cs_max variant precisely so that delivered capacity is a
-#      PREDICTION. Fitting it afterwards would make that claim circular.
-#
-#    L and eps_s.  Measured coating thickness and porosity.
-#
-#    theta_max - theta0, the usable stoichiometry window.  Not measured, and
-#      physically obliged to be narrower than the laboratory half-cell window:
-#      a full cell cycled to a 2.5 V cut-off does not fully relithiate its
-#      cathode. It was carrying the half-cell value 0.911 by default.
-#
-#  So the window is where the discrepancy belongs, and it takes a 4.17 % shrink
-#  of the cathode span, 0.6449 -> 0.6180, i.e. theta_max 0.911 -> 0.8841.
-#
-#  WHAT THIS COSTS, STATED PLAINLY.  Delivered capacity is no longer a blind
-#  prediction; it is matched to one measurement by one parameter, and the AREAL
-#  capacity goes with it, because the two are the same number divided by the
-#  same area (5.037 -> 4.827 mAh/cm^2 against Ank's 4.9). Neither can be quoted
-#  as an independent prediction any more, and the paper must not try.
-#
-#  What DOES survive is the consistency check that motivated the measured
-#  cs_max choice in the first place: with nothing adjusted at all, the measured
-#  85 um coating and the measured cs_max deliver 23.038 Ah against a measured
-#  22.078 Ah -- agreement to 4.3 %, from independent material and geometric
-#  data that were never fitted to each other. That is a real result and it is
-#  what the paper should claim. The calibration then absorbs the residual into
-#  the single quantity that was never measured.
-#
-#  The calibration inherits the measurement's uncertainty. Ank's sigma of
-#  186 mAh on 22.078 Ah is 0.84 %, so theta_max = 0.8841 +/- 0.0052; any
-#  sensitivity study should carry that band rather than treating 0.8841 as
-#  exact. The N/P ratio moves 1.149 -> 1.199 as a consequence, since the anode
-#  window is untouched.
+#  The loading of the anode, 19.5 mg/cm^2 per side, would give 33.2 Ah. The
+#  C/20 curves show 25.8 Ah, 78 % of it. The volume fraction of the active
+#  graphite is reduced accordingly (EPS_S_ANODE_CYCLING); the porosity follows
+#  from the loading. Version 1.2 counted the whole loading.
 # ---------------------------------------------------------------------------
 
 
@@ -448,22 +473,20 @@ def layers_4680() -> List[Layer]:
             # --- electrochemistry: [L] Chen2020 LG M50 negative electrode
             sigma=2.15,             # [L] 215 S/m
             eps_e=1.0 - EPS_S_ANODE,      # [D] 0.2965; Chen2020 [L] was 0.25
-            eps_s_explicit=EPS_S_ANODE,   # [D] 0.7035 from the loading; was 0.75
+            eps_s_explicit=EPS_S_ANODE_CYCLING,   # [D] graphite that takes part in the cycling
+            f_e=F_E,                # [E] calibrated, see F_E
             rs=5.86e-4,             # [L] 5.86 um
             cs_max=0.030555,        # [L] 30555 mol/m^3, [S1] Table VII MEASURED.
                                     #     See the CS_MAX NOTE below: the measured
                                     #     value is used for everything that sets
                                     #     capacity, because it is what makes the
                                     #     4680 thickness and Ah agree.
-            theta0=THETA_N0,        # [E] WINDOW CALIBRATION (27 Sep 2026),
-                                    #     see p1_window_calibration.py. Chen2020
-                                    #     [L] gave 0.9014.
+            theta0=THETA_N0,        # [D] fit of the C/20 curves; Chen2020 [L] gave 0.9014
             theta_min=THETA_N_END,  # [D] end of the C/20 discharge to 2.5 V
             Ds=3.3e-10,             # [L] 3.3e-14 m^2/s
-            m_ref=0.0648,           # [L] 6.48e-7 (A/m2)(m3/mol)^1.5 -> CGS x 1e5
+            m_ref=_m_ref(I0_HALF_NEG, 0.030555),   # [L] [S7], see I0_HALF_NEG
             alpha_a=0.5, alpha_c=0.5,   # [L]
-            Eact_i0=35.0e3,         # [E] typical graphite charge-transfer value;
-                                    #     Chen2020 is isothermal and gives none
+            Eact_i0=EACT_I0_NEG,    # [L] [S7]
             Eact_Ds=30.0e3,         # [E] typical graphite solid-diffusion value
             dUdT=DUDT_NEG_AVG,      # [L] O'Regan 2022, window average. The
                                     #     solver uses the function of
@@ -490,7 +513,7 @@ def layers_4680() -> List[Layer]:
             cp=_eff("cathode", 0.335)[1],    # [D] at eps_e = 0.335
             lam=0.015,         # [E] 1.5 W/m/K through-plane composite
             # --- electrochemistry: [L] Chen2020 LG M50 positive electrode
-            sigma=0.0018,           # [L] 0.18 S/m
+            sigma=1e-2 * SIGMA_POS,  # [L] [S7], 0.847 S/m
             eps_e=0.335,            # [L] porosity; [S5] reports 30-40 %, consistent
             eps_s_explicit=0.665,   # [L] active material volume fraction
             rs=5.22e-4,             # [L] 5.22 um
@@ -500,21 +523,16 @@ def layers_4680() -> List[Layer]:
                                     #     5.95 mAh/cm^2 and 27.5 Ah, well above
                                     #     every reported 4680 capacity. See the
                                     #     CS_MAX NOTE below.
-            theta0=THETA_P0,        # [E] WINDOW CALIBRATION (27 Sep 2026);
-                                    #     Chen2020 [L] gave 0.2661.
-            theta_max=THETA_P_END,  # [D] end of the C/20 discharge to 2.5 V.
-                                    #     Until 27 Sep this was 0.8841, chosen
-                                    #     so the WINDOW held 22.078 Ah; it did
-                                    #     not stop the discharge, which with the
-                                    #     transferred theta0 ran to 26.1 Ah at
-                                    #     C/3 (tau_c = 700 s), +18 %.
+            theta0=THETA_P0,        # [D] sets the scale; Chen2020 [L] gave 0.2661
+            theta_max=THETA_P_END,  # [D] end of the C/20 discharge to 2.5 V
+            f_e=F_E,                # [E] calibrated, see F_E
             Ds=(5.22e-4) ** 2 / TAU_C_POS,  # [E] set through the diffusion
                                     #     time tau_c = r_s^2/D_s (TAU_C_POS),
-                                    #     not transferred; 3.89e-14 m^2/s
-            m_ref=0.342,            # [L] 3.42e-6 (A/m2)(m3/mol)^1.5 -> CGS x 1e5
+                                    #     calibrated; 6.16e-15 m^2/s
+            m_ref=_m_ref(I0_HALF_POS, 0.051555),   # [L] [S7], see I0_HALF_POS
             alpha_a=0.5, alpha_c=0.5,   # [L]
-            Eact_i0=17.8e3,         # [E] typical NMC charge-transfer value
-            Eact_Ds=EACT_DS_POS_CAL,  # [E] calibrated 1 Oct 2026 (was 25 kJ/mol)
+            Eact_i0=EACT_I0_POS,    # [L] [S7]
+            Eact_Ds=EACT_DS_POS_CAL,  # [E] calibrated (transferred set: 12 kJ/mol [S7])
             dUdT=DUDT_POS_AVG,      # [L] O'Regan 2022, window average; the
                                     #     solver uses Params.dUdT_pos_fn
         ),
@@ -577,11 +595,13 @@ R_HARDWARE = _p("hardware series resistance", "E", 0.5e-3, "ohm",
                 "resolved by any 2-D slab model. Chosen so that the total "
                 "modelled DCIR lands inside the 5.4-7 mOhm of [S5]; the "
                 "electrochemistry supplies the rest. Pure fitting parameter.")
-_p("holder contact resistance, heat only", "E", 0.94e-3, "ohm",
-   "I^2 R_c at the can node, outside the voltage path, during the charge; "
-   "calibrated 1 Oct 2026 on the charge test of Ank et al. (2023). Equals "
-   "0.5 mOhm per terminal, the value Ank et al. estimate for their holder. A "
-   "property of the holder of that test, not of the cell (R_CONTACT_ANK).")
+_p("holder contact resistance, heat only", "E", R_CONTACT_ANK, "ohm",
+   "Heat I^2 R_c in the can node, not in the voltage. Calibrated, 95 % interval "
+   "1.4 to 2.0 mOhm. It belongs to the test holder of Ank et al. (2023), not to "
+   "the cell. They estimate 0.5 mOhm per terminal.")
+_p("electrolyte transport in both electrodes, factor f_e", "E", F_E, "-",
+   "Factor on the effective conductivity and diffusivity of the Bruggeman "
+   "relation. Calibrated, 95 % interval 0.48 to 0.59.")
 
 
 # ============================================================================ #
@@ -603,8 +623,9 @@ def params_4680(C_rate=1.0, collection="tabless", **kw) -> Params:
         Eact_De=17.1e3,             # [E] typical carbonate value; [S3] is 25 C only
         Eact_kap=17.1e3,            # [E] as above
         # ---- chemistry
-        ocp_neg=ocp_graphite_chen2020,
-        ocp_pos=ocp_nmc811_chen2020,
+        ocp_neg=ocp_graphite_ank2023,       # [M] measured on the electrodes of this cell type
+        ocp_pos=ocp_nmc811_ank2023,         # [M]
+        kin_reg=2e-4,               # floor of the concentration factors of i0, as in the LFP set
         # ---- operating point
         C_rate=C_rate,
         T0=298.15, Ta=298.15,
@@ -644,13 +665,14 @@ def params_4680_two_node(C_rate=1.0, **kw) -> Params:
     return params_4680(C_rate=C_rate, two_node=True, two_node_A_ext=A_ext, **kw)
 
 
-# Whole-cell heat capacity for the two-node model of Ank et al.'s fixture.
-# m = 355.9 g [M] (Ank et al. 2023), c_p = 884.6 J/kg/K [L] (BPX transfer; its
-# +-30 % band is the main thermal uncertainty). hA of the fixture [M]:
-# m c_p / tau with tau = 1735 s from the measured cooling tails.
+# Whole-cell heat capacity for the two-node model of the test holder of Ank et al.
+# m = 355.9 g [M] (Ank et al. 2023), c_p = 884.6 J/kg/K [L] (BPX transfer).
+# hA of the holder [M]: the two-node balance then cools with the measured time
+# constant of 1770 s (camera and contact sensor, 300 to 1800 s after the end of
+# both charges, 1765 to 1777 s).
 CELL_MASS_G = 355.9
 CELL_CP = 0.8846            # J/g/K
-HA_ANK_FIXTURE = 0.18       # W/K
+HA_ANK_FIXTURE = 0.186      # W/K
 
 
 def params_4680_ank(C_rate=1.0, hA=HA_ANK_FIXTURE, P_can_ext=0.0, nx=None,
@@ -718,30 +740,37 @@ LAYER_PROV: Dict[Tuple[str, str], Tuple[str, str, str, str]] = {
                        "1.5 W/m/K through-plane composite."),
     ("anode", "sigma"): ("$\\sigma$", "L", "S/cm", "[S1] 215 S/m."),
     ("anode", "eps_e"): ("$\\varepsilon_e$", "D", "-",
-                         "1 - eps_s, as in [S1], which counts all anode "
-                         "solid as active. [S1] gave 0.25."),
+                         "One minus the solid fraction of 0.703 that follows "
+                         "from the loading of 19.5 mg/cm^2 over 126 um and a "
+                         "density of the solid of 2.20 g/cm^3 [S6]."),
     ("anode", "eps_s_explicit"): ("$\\varepsilon_s$", "D", "-",
-                                  "[S6] loading 19.5 mg/cm^2 over the 126 um "
-                                  "coating at the composite solid density of "
-                                  "2.20 g/cm^3. [S1] gave 0.75."),
+                                  "Volume fraction of the graphite that takes "
+                                  "part in the cycling: 77.6 % of the solid "
+                                  "fraction of 0.703, from the C/20 curves of "
+                                  "the cell and the measured potentials."),
     ("anode", "rs"): ("$r_s$", "L", "um", "[S1] 5.86 um."),
     ("anode", "cs_max"): ("$c_{s,\\max}$", "L", "mol/cm^3",
                           "[S1] Table VII, 30555 mol/m^3, MEASURED variant. "
                           "See the note on the two cs_max variants in the provenance section."),
-    ("anode", "theta0"): ("$\\theta_0$", "E", "-",
-                          "Window calibration (27 Sep 2026): solved with the other electrode's value so that OCV(100 %) = 4.2 V and a C/20 discharge to 2.5 V delivers 22.31 Ah (Ank et al. 2023), with the Chen2020 OCP functions and the loadings kept, giving 0.701; left free in the thermal calibration of 1 Oct 2026 (paper 1 Section 5.1), which returned 0.700. Chen2020 [S1] gave 0.9014."),
+    ("anode", "theta0"): ("$\\theta_0$", "D", "-",
+                          "At 100 % state of charge, from the fit of the C/20 "
+                          "curves with the measured potentials. Chen2020 [S1] "
+                          "gave 0.9014."),
     ("anode", "theta_min"): ("$\\theta_{\\min}$", "D", "-",
-                             "End of the C/20 discharge to 2.5 V after the "
-                             "window calibration."),
+                             "End of the C/20 discharge to 2.5 V, where the "
+                             "scale starts."),
     ("anode", "Ds"): ("$D_s$", "L", "cm^2/s", "[S2] 3.3e-14 m^2/s."),
     ("anode", "m_ref"): ("$m_{\\mathrm{ref}}$", "L",
                          "(A/cm^2)(cm^3/mol)^1.5",
-                         "[S2] 6.48e-7 in SI units."),
+                         "Exchange current density of 1.0 A/m^2 at half "
+                         "lithiation, 25 degC and 1.0 M, O'Regan et al. "
+                         "(2022) [S7], measured on the LG M50 electrodes. "
+                         "[S1] corresponds to 0.31 A/m^2."),
     ("anode", "alpha_a"): ("$\\alpha_a$", "L", "-", "Symmetric kinetics."),
     ("anode", "alpha_c"): ("$\\alpha_c$", "L", "-", "Symmetric kinetics."),
-    ("anode", "Eact_i0"): ("$E_{a,i_0}$", "E", "J/mol",
-                           "Typical graphite charge-transfer activation "
-                           "energy; [S1] is isothermal and reports none."),
+    ("anode", "Eact_i0"): ("$E_{a,i_0}$", "L", "J/mol",
+                           "O'Regan et al. (2022) [S7], mean over the "
+                           "stoichiometry. [S1] gave 35 kJ/mol."),
     ("anode", "Eact_Ds"): ("$E_{a,D_s}$", "E", "J/mol",
                            "Typical graphite solid-diffusion value."),
     ("anode", "dUdT"): ("$\\partial U/\\partial T$", "L", "V/K",
@@ -774,7 +803,9 @@ LAYER_PROV: Dict[Tuple[str, str], Tuple[str, str, str, str]] = {
     ("cathode", "cp"): ("$c_p$", "E", "J/g/K", "Typical NMC electrode."),
     ("cathode", "lam"): ("$\\lambda$", "E", "W/cm/K",
                          "1.5 W/m/K through-plane composite."),
-    ("cathode", "sigma"): ("$\\sigma$", "L", "S/cm", "[S1] 0.18 S/m."),
+    ("cathode", "sigma"): ("$\\sigma$", "L", "S/cm",
+                           "O'Regan et al. (2022) [S7], 0.847 S/m. [S1] gave "
+                           "0.18 S/m on a coating removed with tape."),
     ("cathode", "eps_e"): ("$\\varepsilon_e$", "L", "-",
                            "[S1] porosity; [S5] reports 30--40 %, consistent."),
     ("cathode", "eps_s_explicit"): ("$\\varepsilon_s$", "L", "-",
@@ -784,35 +815,33 @@ LAYER_PROV: Dict[Tuple[str, str], Tuple[str, str, str, str]] = {
                             "[S1] Table VII, 51555 mol/m^3, MEASURED variant. "
                             "The calibrated [S2] value of 63104 would give "
                             "27.5 Ah, above every reported 4680 capacity."),
-    ("cathode", "theta0"): ("$\\theta_0$", "E", "-",
-                            "Window calibration (27 Sep 2026): solved with the other electrode's value so that OCV(100 %) = 4.2 V and a C/20 discharge to 2.5 V delivers 22.31 Ah (Ank et al. 2023), with the Chen2020 OCP functions and the loadings kept. Chen2020 [S1] gave 0.2661."),
+    ("cathode", "theta0"): ("$\\theta_0$", "D", "-",
+                            "At 100 % state of charge. Sets the scale of the "
+                            "cathode stoichiometry, close to the 0.2661 of "
+                            "Chen2020 [S1]; the potential is placed on this "
+                            "scale by the fit of the C/20 curves."),
     ("cathode", "theta_max"): ("$\\theta_{\\max}$", "D", "-",
-                               "End of the C/20 discharge to 2.5 V after the "
-                               "window calibration. It replaces 0.8841, which "
-                               "set the window to 22.078 Ah but did not stop "
-                               "the discharge: with the transferred theta0 the "
-                               "model delivered 26.1 Ah at C/3, +18 %. Check "
-                               "not used in the calibration: C/3 now gives "
-                               "22.083 Ah (+0.02 %)."),
+                               "End of the C/20 discharge to 2.5 V. The C/3 "
+                               "capacity, not used, is 22.46 Ah against 22.40 "
+                               "Ah measured on this cell."),
     ("cathode", "Ds"): ("$D_s$", "E", "cm^2/s",
-                        "Set through the diffusion time tau_c = r_s^2/D_s "
-                        "with r_s [L]. Calibrated 1 Oct 2026 on the 1C/2C "
-                        "charge test of Ank et al. (2023) (paper 1 Section "
-                        "5.1): tau_c = 8031 s (3.39e-15 m^2/s), within x1.2 "
-                        "of the transferred 6812 s of [S2] (4.0e-15 m^2/s). "
-                        "The transferred set of the paper used 700 s, chosen "
-                        "below the resistance-based heat of About:Energy."),
+                        "Calibrated through the diffusion time tau_c = "
+                        "r_s^2/D_s = 4422 s (95 % interval 2800 to 6900 s). "
+                        "[S2] 4.0e-15 m^2/s, 6812 s."),
     ("cathode", "m_ref"): ("$m_{\\mathrm{ref}}$", "L",
                            "(A/cm^2)(cm^3/mol)^1.5",
-                           "[S2] 3.42e-6 in SI units."),
+                           "Exchange current density of 2.5 A/m^2 at half "
+                           "lithiation, 25 degC and 1.0 M, O'Regan et al. "
+                           "(2022) [S7]. [S1] corresponds to 2.8 A/m^2."),
     ("cathode", "alpha_a"): ("$\\alpha_a$", "L", "-", "Symmetric kinetics."),
     ("cathode", "alpha_c"): ("$\\alpha_c$", "L", "-", "Symmetric kinetics."),
-    ("cathode", "Eact_i0"): ("$E_{a,i_0}$", "E", "J/mol",
-                             "Typical NMC charge-transfer value."),
+    ("cathode", "Eact_i0"): ("$E_{a,i_0}$", "L", "J/mol",
+                             "O'Regan et al. (2022) [S7], mean over the "
+                             "stoichiometry. [S1] gave 17.8 kJ/mol."),
     ("cathode", "Eact_Ds"): ("$E_{a,D_s}$", "E", "J/mol",
-                             "Calibrated 1 Oct 2026 with tau_c on the charge "
-                             "test of Ank et al. (2023): 11.0 kJ/mol "
-                             "(transferred set: 25 kJ/mol, a typical NMC value)."),
+                             "Calibrated with tau_c: 2.5 kJ/mol (95 % interval "
+                             "0 to 10). Transferred set: 12 kJ/mol, O'Regan et "
+                             "al. (2022) [S7]."),
     ("cathode", "dUdT"): ("$\\partial U/\\partial T$", "L", "V/K",
                           "O'Regan et al. (2022), LG M50 NMC811, as a "
                           "function of stoichiometry; window average shown."),
@@ -931,19 +960,19 @@ def correlation_rows() -> List[Dict[str, object]]:
     p_neg = next(l for l in layers_4680() if l.name == "anode")
     ce0 = 1.0e-3
     return [
-        dict(symbol="$U_+(\\theta)$", tag="L", unit="V",
-             value=float(ocp_nmc811_chen2020(p_pos.theta0)),
+        dict(symbol="$U_+(\\theta)$", tag="M", unit="V",
+             value=float(ocp_nmc811_ank2023(p_pos.theta0)),
              ref=f"at $\\theta = {p_pos.theta0:.4f}$, i.e. 100 \\% SOC",
-             note="NMC811 open-circuit potential, `nmc_LGM50_ocp_Chen2020` "
-                  "[S1, S2], reproduced verbatim. Full form in Eq. (\\ref{eq:ocppos})."),
-        dict(symbol="$U_-(\\theta)$", tag="L", unit="V",
-             value=float(ocp_graphite_chen2020(p_neg.theta0)),
+             note="NMC811 open-circuit potential, measured on the cathode of "
+                  "this cell type in a three-electrode cell at C/43 (raw data "
+                  "of Ank et al. 2023); table potentials_nmc.csv."),
+        dict(symbol="$U_-(\\theta)$", tag="M", unit="V",
+             value=float(ocp_graphite_ank2023(p_neg.theta0)),
              ref=f"at $\\theta = {p_neg.theta0:.4f}$, i.e. 100 \\% SOC",
-             note="Graphite open-circuit potential, "
-                  "`graphite_LGM50_ocp_Chen2020` [S1, S2]. The LG M50 anode "
-                  "carries a few per cent SiOx whereas [S4] reports the 4680 "
-                  "anode as silicon-free; the fit is transferred with that "
-                  "caveat. Full form in Eq. (\\ref{eq:ocpneg})."),
+             note="Graphite open-circuit potential, measured on the anode of "
+                  "this cell type in a three-electrode cell at C/43 (raw data "
+                  "of Ank et al. 2023), extended above theta = 0.80; table "
+                  "potentials_nmc.csv."),
         dict(symbol="$\\kappa(c_e)$", tag="L", unit="S/cm",
              value=float(kappa_nyman2008(ce0)),
              ref="at $c_e = 1.0$ M",
@@ -969,6 +998,7 @@ UNUSED_FIELDS: Dict[str, str] = {
     "theta_max": "full utilisation assumed where not set explicitly",
     "theta_min": "full utilisation assumed where not set explicitly",
     "eps_p": "only meaningful for the separator",
+    "f_e": "one factor for both electrodes, declared in PROV",
 }
 
 
@@ -1092,7 +1122,9 @@ def derived_metrics(p: Params) -> Dict[str, float]:
         "anode areal capacity [mAh/cm^2]": p.electrode_capacity(ANODE) / 3.6,
         "cathode areal capacity [mAh/cm^2]": p.electrode_capacity(CATHODE) / 3.6,
         "cell areal capacity [mAh/cm^2]": p.areal_capacity() / 3.6,
-        "N/P ratio [-]": p.np_ratio,
+        # full capacity of the cycling graphite over the capacity of the cell
+        "N/P ratio [-]": (a.eps_s * a.L * a.cs_max * F_FARADAY / 3600.0
+                          * p.separator_area / p.capacity_Ah),
         "cell capacity [Ah]": p.capacity_Ah,
         "1C current [A]": p.capacity_Ah,
         "OCV at 100% SOC [V]": float(p.U_pos(c.theta0) - p.U_neg(a.theta0)),
@@ -1145,21 +1177,13 @@ def jelly_roll_consistency() -> Dict[str, float]:
     L = pi (r_out^2 - r_core^2) / p exactly, which is better than counting turns
     times a mean circumference and costs nothing.
 
-    THE RESIDUAL, AND WHY IT IS NOT A PARAMETER ERROR
-    -------------------------------------------------
-    The nominal 432 um period gives 355.5 cm against a measured 326.7 cm: 8.8 %
-    long, equivalently a mean period of 470 um rather than 432. That looks like
-    a missing 19 um per half-stack until Ank's Fig. 9 is read, where they
-    measure thickness ALONG the electrode and find it strongly non-uniform --
-    highest at the core, falling, then rising again beyond 1 m -- while "the
-    electrode loadings weighed from the electrode samples remain almost constant
-    throughout their length". They attribute the non-uniformity to differential
-    compression in the winding and to volume changes in a cell that had already
-    been cycled, with no mandrel to restrain the core.
-
-    So the as-wound period is not the nominal one, and a mean above nominal is
-    exactly what their measurement shows. The residual is a property of the
-    wound state, not an error in a coating thickness.
+    THE RESIDUAL
+    ------------
+    With the anode coating of 126 um that follows from the measured loading the
+    difference is 1.3 %. An earlier version estimated 110 um and was 8.8 % too
+    long, which located the error in the one thickness that had not been
+    measured. Ank et al. (Fig. 9) also find the thickness to vary along the
+    electrode, highest at the core, so the as-wound period is not uniform.
 
     It also does not propagate into capacity, which is built from the MEASURED
     loading and the MEASURED area, never from thickness times a spiral. That
@@ -1219,10 +1243,8 @@ def provenance_report() -> str:
     out.append("--- jelly-roll geometric consistency check " + "-" * 34)
     for k, v in jelly_roll_consistency().items():
         out.append(f"  {k:38s} {v:>14.6g}")
-    out.append("  A stack of the chosen thickness wound into a 46 mm can should")
-    out.append("  reproduce the measured 3.3 m winding. Agreement to within a few")
-    out.append("  tens of percent is the most that can be expected, since the roll")
-    out.append("  OD and mandrel diameter are themselves [E].")
+    out.append("  A stack of the chosen thickness wound into the measured roll should")
+    out.append("  reproduce the measured winding length of 3.27 m.")
     out.append("")
 
     out.append("--- registry completeness " + "-" * 51)
@@ -1251,22 +1273,22 @@ Things this parameterisation does NOT capture, in rough order of importance:
 1. Reversible (entropic) heat uses O'Regan et al. (2022)'s entropic
    coefficients, measured on the LG M50 electrodes the rest of the set
    transfers, not on a 4680. They are functions of stoichiometry and change
-   sign with SOC.
+   sign with SOC. With half their size the can temperature is reproduced
+   better; the calibrated parameters stay inside their intervals.
 2. The out-of-plane (electrode height) direction is not resolved, so the model
    cannot show the axial temperature gradient between the two end discs.
-3. Solid diffusion uses a two-parameter closure (parabolic, Gu & Wang Eq.
-   14/15, or the quartic profile of Subramanian et al. 2005), not a resolved
-   particle. The positive electrode's diffusion time tau_c = r_s^2/D_s is [E]:
-   only an upper bound (about 1400 s) is set by the measured heat and DC
-   resistance, and 700 s is a working value inside it.
-4. Chen2020's Ds and m_ref are effective values fitted to an LG M50 at moderate
-   rate; they carry no temperature dependence in the source, so every
-   activation energy here is [E].
-5. Silicon. [S4] reports the 4680 anode as graphite with no silicon while the
-   Chen2020 anode is graphite-SiOx, so the transferred OCP is slightly wrong at
-   the lithiated end.
-6. Degradation, SEI growth and plating are absent, so N/P margin cannot be
-   checked against plating onset -- only stated as a design number.
+3. The particle radii, the anode diffusivity, the exchange current densities and
+   the electronic conductivities are those of the LG M50 cell. The two electrodes
+   share the factor on the electrolyte transport, because the data do not
+   separate them.
+4. The diffusion time of the cathode and its activation energy are strongly
+   correlated. The diffusivity is best known near 70 degC; at 25 degC the
+   uncertainty is a factor of about 1.7.
+5. In gw2d the particles have an averaged concentration profile (quartic,
+   Subramanian et al. 2005). The set was calibrated with resolved particles
+   (fast_dfn, particles="resolved"). Resistances in the first second after a
+   current step differ between the two.
+6. No double layer, no hysteresis, no ageing.
 """
 
 

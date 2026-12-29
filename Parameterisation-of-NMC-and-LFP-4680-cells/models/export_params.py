@@ -1,7 +1,7 @@
 """Export both parameter sets in formats other people's code can read.
 
-    python export_params.py                # write data/, then verify
-    python export_params.py --no-verify    # write only
+    python models/export_params.py                # write data/parameters/, then verify
+    python models/export_params.py --no-verify    # write only
 
 WHY THIS EXISTS
 ---------------
@@ -38,9 +38,10 @@ header says so rather than leaving a reader to discover it.
 
 THE LICENCE POSITION, WHICH IS NOT THE SAME FOR THE TWO FILES
 -------------------------------------------------------------
-The NMC file is CC BY 4.0. Its geometry is ours and its electrochemistry is
-transferred from Chen et al. (2020), a published paper whose parameter values
-are facts and which PyBaMM itself ships.
+The NMC file is CC BY 4.0. Its geometry is ours, its potentials are derived
+from the raw data of Ank et al. (2023, CC BY 4.0), and the rest of its
+electrochemistry is transferred from Chen et al. (2020), a published paper
+whose parameter values are facts and which PyBaMM itself ships.
 
 The LFP file is NOT. Its electrochemistry is transferred from About:Energy's
 BPX parameterisation of an LFP/graphite 18650, which is CC-BY-SA 4.0. Our
@@ -71,54 +72,67 @@ import numpy as np
 
 import housestyle as HS
 
-F = 96485.33212
-NPTS = 200          # samples per OCP table
+F = 96485.33212     # as PyBaMM and byd4680_params._k_to_mref
+DEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "parameters")
+Q_NMC_C3 = 22.46    # Ah, C/3 discharge of the calibrated NMC set to 2.5 V (measured 22.40)
 
 
 # ---------------------------------------------------------------------------
 #  BPX ASSEMBLY
 # ---------------------------------------------------------------------------
-def _electrode(layer, ocp_fn, dudt, Eact_i0, Eact_Ds, k_bpx, hi_override=None):
+def _thin(fn, tol=1e-4, n=8001):
+    """[D] Smallest set of points of a potential whose linear interpolation
+    stays within `tol` volts of the function, over the stoichiometry 0 to 1."""
+    x = np.linspace(0.0, 1.0, n)
+    y = np.asarray(fn(x), float)
+    keep, i = [0], 0
+    while i < n - 1:
+        lo, hi = i + 1, n - 1
+        while lo < hi:
+            m = (lo + hi + 1) // 2
+            e = np.abs(np.interp(x[i:m + 1], x[[i, m]], y[[i, m]]) - y[i:m + 1])
+            lo, hi = (m, hi) if e.max() <= tol else (lo, m - 1)
+        keep.append(lo)
+        i = lo
+    return x[keep], y[keep]
+
+
+def _electrode(layer, table, window, k_bpx):
     """[D] One electrode block, CGS layer -> BPX's SI names.
 
-    The one conversion worth stating: BPX's reaction rate constant is not our
-    m_ref. BPX normalises its concentrations, so m_ref = k F / (cs_max
-    sqrt(ce0)); going out we invert it. crosscheck_pybamm.verify_kinetics
-    checks the round trip against PyBaMM's own exchange-current function.
+    `table` is the open-circuit potential as points (x, y) for linear
+    interpolation, `window` the stoichiometries at 0 and 100 %. The one
+    conversion worth stating: BPX's reaction rate constant is not our m_ref.
+    BPX normalises its concentrations, so m_ref = k F / (cs_max sqrt(ce0));
+    going out we invert it. verify_exports() checks the round trip against
+    PyBaMM's own exchange-current function.
     """
-    lo = min(layer.theta0, layer.theta_min if layer.theta_min else layer.theta0,
-             layer.theta_max if layer.theta_max < 1.0 else layer.theta0)
-    hi = max(layer.theta0, layer.theta_min,
-             layer.theta_max if layer.theta_max < 1.0 else layer.theta0)
-    if hi_override is not None:
-        hi = hi_override
-    x = np.linspace(lo, hi, NPTS)
-    eps_s = layer.eps_s_explicit
-    a_s = 3.0 * eps_s / (layer.rs * 1e-2)            # m^-1
-    block = {
-        "Minimum stoichiometry": round(float(lo), 7),
-        "Maximum stoichiometry": round(float(hi), 7),
+    x, y = table
+    a_s = 3.0 * layer.eps_s_explicit / (layer.rs * 1e-2)            # m^-1
+    return {
+        "Minimum stoichiometry": round(float(min(window)), 7),
+        "Maximum stoichiometry": round(float(max(window)), 7),
         "Maximum concentration [mol.m-3]": float(layer.cs_max * 1e6),
         "Particle radius [m]": float(layer.rs * 1e-2),
         "Surface area per unit volume [m-1]": float(a_s),
         "Diffusivity [m2.s-1]": float(layer.Ds * 1e-4),
-        "Diffusivity activation energy [J.mol-1]": float(Eact_Ds),
-        "OCP [V]": {"x": [float(v) for v in x],
-                    "y": [float(v) for v in np.asarray(ocp_fn(x), float)]},
-        "Entropic change coefficient [V.K-1]": float(dudt),
+        "Diffusivity activation energy [J.mol-1]": float(layer.Eact_Ds),
+        "OCP [V]": {"x": [round(float(v), 6) for v in x],
+                    "y": [round(float(v), 6) for v in y]},
+        "Entropic change coefficient [V.K-1]": float(layer.dUdT),
         "Reaction rate constant [mol.m-2.s-1]": float(k_bpx),
-        "Reaction rate constant activation energy [J.mol-1]": float(Eact_i0),
+        "Reaction rate constant activation energy [J.mol-1]": float(layer.Eact_i0),
         "Thickness [m]": float(layer.L * 1e-2),
         "Porosity": float(layer.eps_e),
-        "Transport efficiency": round(float(layer.eps_e ** 1.5), 6),
+        # Bruggeman relation times the factor f_e of the set
+        "Transport efficiency": float(layer.eps_e ** 1.5 * layer.f_e),
         # EFFECTIVE solid conductivity. The solver uses sigma_eff =
         # eps_s * sigma (Gu & Wang Eq. 21), and PyBaMM's BPX import applies no
         # electrode Bruggeman factor, so exporting sigma itself gave PyBaMM
         # users a more conductive electrode than ours (8 mV at the end of a
-        # 10 s 2C pulse on the NMC cell; paper 1.1). Fixed 27 Sep 2026.
+        # 10 s 2C pulse on the NMC cell). Fixed 27 Sep 2026.
         "Conductivity [S.m-1]": float(layer.sigma_eff * 1e2),
     }
-    return block
 
 
 # Nyman et al. (2008), in BPX's own variable convention (x is c_e in mol/m^3).
@@ -161,9 +175,9 @@ def _common(p, cell_mass_g, can_od_cm, can_h_cm, capacity_ah, thermal):
         "Electrode area [m2]": float(p.H * p.depth * 1e-4),
         "Number of electrode pairs connected in parallel to make a cell": 1,
         "Lower voltage cut-off [V]": float(p.V_cut),
-        "Upper voltage cut-off [V]": 4.2 if p.V_cut > 2.2 else 3.6,
+        "Upper voltage cut-off [V]": 4.2 if p.V_cut > 2.2 else 3.65,
         "Nominal cell capacity [A.h]": round(float(capacity_ah), 3),
-        "Reference temperature [K]": float(p.T0),
+        "Reference temperature [K]": 298.15,
         # Jelly-roll averages, not whole-cell: the can and the hardware are a
         # separate thermal network in this work and BPX has no field for it.
         "Density [kg.m-3]": round(float(rho), 1),
@@ -174,15 +188,39 @@ def _common(p, cell_mass_g, can_od_cm, can_h_cm, capacity_ah, thermal):
     state = {
         "Initial conditions": {
             "Initial state-of-charge": 1.0,
-            "Initial temperature [K]": float(p.T0),
+            "Initial temperature [K]": 298.15,
             "Initial electrolyte concentration [mol.m-3]": float(p.ce0 * 1e6),
         },
         "Thermal environment": {
-            "Ambient temperature [K]": float(p.Ta),
+            "Ambient temperature [K]": 298.15,
             "Heat transfer coefficient [W.m-2.K-1]": float(p.h_can * 1e4),
         },
     }
     return cell, state
+
+
+def _file(p, cell, state, header, negative, positive, separator):
+    return {
+        "Header": header,
+        "State": state,
+        "Parameterisation": {
+            "Cell": cell,
+            "Electrolyte": {
+                "Cation transference number": float(p.t_plus),
+                "Conductivity [S.m-1]": NYMAN_KAPPA,
+                "Diffusivity [m2.s-1]": NYMAN_DE,
+                "Conductivity activation energy [J.mol-1]": float(p.Eact_kap),
+                "Diffusivity activation energy [J.mol-1]": float(p.Eact_De),
+            },
+            "Negative electrode": negative,
+            "Positive electrode": positive,
+            "Separator": {
+                "Thickness [m]": float(separator.L * 1e-2),
+                "Porosity": float(separator.eps_e),
+                "Transport efficiency": float(separator.eps_e ** 1.5),
+            },
+        },
+    }
 
 
 def bpx_nmc():
@@ -193,79 +231,60 @@ def bpx_nmc():
 
     p = G.params_4680(C_rate=1.0)
     L = {x.name: x for x in p.layers}
-    d = G.derived_metrics(p)
+    an, ca = L["anode"], L["cathode"]
     cell, state = _common(p, S4.closure()["measured"], PT.CAN_OD, PT.CAN_H,
-                          d["cell capacity [Ah]"], _stack_thermal(p))
-    return {
-        "Header": {
-            "BPX": "1.0.0",
-            "Title": "Tesla-like NMC811/graphite 4680 cylindrical cell",
-            "Description":
-                "Parameter set for a 4680 cylindrical cell with an "
-                "NMC811/graphite chemistry. Geometry and the phase inventory "
-                "are identified in this work from the teardown of Ank et al. "
-                "(2023, doi:10.1149/1945-7111/ad14d0) and Battery Design's "
-                "public 4680 data; the electrochemistry is transferred from "
-                "the LG M50 parameterisation of Chen et al. (2020, "
-                "doi:10.1149/1945-7111/ab9050); electrolyte transport is "
-                "Nyman et al. (2008, doi:10.1016/j.electacta.2008.04.023). "
-                "The positive-electrode diffusivity, its activation energy "
-                "and the anode window are CALIBRATED (paper 1 v2, Section "
-                "5.1, 1 Oct 2026) on the open 1C and 2C charge test of Ank "
-                "et al. (2023, Fig. 16): can temperature and charge at 4.2 V, "
-                "Nelder-Mead on a normalised least-squares cost. Result: "
-                "diffusion time r_s^2/D_s = 8031 s (within x1.2 of the "
-                "transferred Chen2020 value), E_a,Ds = 11.0 kJ/mol, anode "
-                "theta0 = 0.700. The calibration also identified a holder "
-                "contact heat of 0.94 mOhm outside the voltage path (0.5 "
-                "mOhm per terminal, as Ank et al. estimate); it is a property "
-                "of their holder and is NOT in this file. The entropic "
-                "coefficient is the average over the working window of "
-                "O'Regan et al. (2022, doi:10.1016/j.electacta.2022.140700); "
-                "the solver uses the function of stoichiometry. The "
-                "stoichiometry windows are calibrated to the cut-off "
-                "voltages: OCV(100 %) = 4.2 V and a C/20 discharge to 2.5 V "
-                "delivering 22.31 Ah (Ank et al.), with the Chen2020 OCPs and "
-                "the loadings kept. BPX has no field for a provenance tag, "
-                "for the closure checks, or for the wound-cell thermal "
-                "network; those are in parameters_nmc.csv and in the released "
-                "modules. VERSION 1.2 (1 Oct 2026): the calibrated values "
-                "above (version 1.1 carried r_s^2/D_s = 700 s, E_a,Ds = 25 "
-                "kJ/mol, theta0 = 0.701). VERSION 1.1 (27 Sep 2026) corrected "
-                "the version 1.0 files, which carried the solid conductivity "
-                "sigma instead of the effective eps_s*sigma the solver uses. "
-                "Licence: CC BY 4.0.",
-            "References":
-                "Chen et al. 2020; Ank et al. 2023; Nyman et al. 2008; "
-                "O'Regan et al. 2022.",
-            "Model": "DFN",
-        },
-        "State": state,
-        "Parameterisation": {
-            "Cell": cell,
-            "Electrolyte": {
-                "Cation transference number": float(p.t_plus),
-                "Conductivity [S.m-1]": NYMAN_KAPPA,
-                "Diffusivity [m2.s-1]": NYMAN_DE,
-                "Conductivity activation energy [J.mol-1]": float(p.Eact_kap),
-                "Diffusivity activation energy [J.mol-1]": float(p.Eact_De),
-            },
-            "Negative electrode": _electrode(
-                L["anode"], G.ocp_graphite_chen2020, L["anode"].dUdT,
-                L["anode"].Eact_i0, L["anode"].Eact_Ds,
-                _mref_to_k(L["anode"], p)),
-            "Positive electrode": _electrode(
-                L["cathode"], G.ocp_nmc811_chen2020, L["cathode"].dUdT,
-                L["cathode"].Eact_i0, L["cathode"].Eact_Ds,
-                _mref_to_k(L["cathode"], p)),
-            "Separator": {
-                "Thickness [m]": float(L["separator"].L * 1e-2),
-                "Porosity": float(L["separator"].eps_e),
-                "Transport efficiency": round(
-                    float(L["separator"].eps_e ** 1.5), 6),
-            },
-        },
+                          Q_NMC_C3, _stack_thermal(p))
+    header = {
+        "BPX": "1.0.0",
+        "Title": "Tesla NMC811/graphite 4680 cylindrical cell",
+        "Description":
+            "Parameter set for the tabless 4680 cell of Ank et al. (2023, "
+            "doi:10.1149/1945-7111/ad14d0), version 1.3. Geometry: teardown "
+            "of Ank et al. and Battery Design. Electrode potentials: measured "
+            "by Ank et al. on electrodes of this cell type in a three-"
+            "electrode cell at C/43 (raw data, doi:10.14459/2023mp1725661, "
+            "CC BY 4.0), mean of charge and discharge, extended outside the "
+            "measured range (Supplementary Section S5 of the paper). "
+            "Electrode capacities and stoichiometry windows: fit of the C/20 "
+            "charge and discharge of the tested cell. Diffusivities, "
+            "conductivities and particle radii: Chen et al. (2020, "
+            "doi:10.1149/1945-7111/ab9050), except for the calibrated values. "
+            "Rate constants (exchange current densities of 1.0 and 2.5 A/m2 at "
+            "half lithiation and 25 degC), their activation energies and the "
+            "conductivity of the cathode: O'Regan et al. (2022, "
+            "doi:10.1016/j.electacta.2022.140700). "
+            "Electrolyte: Nyman et al. (2008, "
+            "doi:10.1016/j.electacta.2008.04.023). CALIBRATED on the 1C and "
+            "2C charges and on resistances after current steps of Ank et al., "
+            "with 95 % intervals: diffusion time of the cathode r_s^2/D_s = "
+            f"{G.TAU_C_POS:.0f} s (2800 to 6900), its activation energy "
+            f"{G.EACT_DS_POS_CAL / 1e3:.1f} kJ/mol (0 to 10), "
+            "transport efficiency of both electrodes = Bruggeman x "
+            f"{G.F_E:.3f} (0.48 to 0.59). Not in this file, because BPX has no "
+            f"field for them: series resistance {1e3 * p.R_series:.3f} mOhm "
+            "(0.5 mOhm hardware, the rest foils), contact heat of the test "
+            f"holder {1e3 * G.R_CONTACT_ANK:.2f} mOhm (heat only), thermal "
+            "balance of the wound cell. The entropic coefficients are averages "
+            "over the working window of O'Regan et al. (2022); the solver of the "
+            "paper uses them as functions of the stoichiometry. The set was "
+            "calibrated with particles resolved in the radial direction. Valid "
+            "for this cell, from 23 to about 70 degC and up to 2C. VERSIONS: "
+            "1.3 (29 Dec 2026) measured potentials, windows from the C/20 "
+            "curves, calibration on the raw data with intervals. 1.2 (1 Oct "
+            "2026) potentials of Chen et al., calibration on digitised can "
+            "temperatures. 1.1 (27 Sep 2026) effective solid conductivity "
+            "eps_s*sigma instead of sigma. Licence: CC BY 4.0.",
+        "References":
+            "Ank et al. 2023; Chen et al. 2020; Nyman et al. 2008; O'Regan et "
+            "al. 2022; About:Energy LFP/graphite BPX (scale of the anode "
+            "stoichiometry).",
+        "Model": "DFN",
     }
+    return _file(p, cell, state, header,
+                 _electrode(an, (G._THETA, G._U_NEG), (an.theta_min, an.theta0),
+                            _mref_to_k(an, p)),
+                 _electrode(ca, (G._THETA, G._U_POS), (ca.theta0, ca.theta_max),
+                            _mref_to_k(ca, p)), L["separator"])
 
 
 def bpx_lfp():
@@ -273,86 +292,52 @@ def bpx_lfp():
     import byd4680_params as B
     import byd_parts as BP
     import byd_stack as BS
-    import gw4680 as G
 
     p = B.params_byd4680(C_rate=1.0)
     L = {x.name: x for x in p.layers}
+    an, ca = L["anode"], L["cathode"]
     cell, state = _common(p, BS.M_CELL, BP.CAN_OD, BP.CAN_H, BS.Q_CELL,
                           _stack_thermal(p))
-    return {
-        "Header": {
-            "BPX": "1.0.0",
-            "Title": "BYD FC4680 LFP/graphite 4680 cylindrical cell",
-            "Description":
-                "Parameter set for the BYD FC4680, an LFP/graphite 4680 "
-                "cylindrical cell. Geometry and the phase inventory are "
-                "identified in this work from the teardown of Liu et al. "
-                "(2025, doi:10.1149/1945-7111/ae1e33) and from an "
-                "over-determined system of mass, capacity and volume "
-                "closures, which determines the cathode porosity, the can "
-                "wall and the separator thickness that no source reports. "
-                "The ELECTROCHEMISTRY is transferred from About:Energy's BPX "
-                "parameterisation of an LFP/graphite 2 Ah 18650 "
-                "(github.com/About-Energy-OpenSource/"
-                "About-Energy-BPX-Parameterisation), used under CC-BY-SA 4.0; "
-                "electrolyte transport is Nyman et al. (2008). "
-                "KNOWN LIMITATION: LiFePO4 discharges through a two-phase "
-                "transformation, so the solid diffusivity here is an "
-                "EFFECTIVE quantity absorbing phase-boundary kinetics into a "
-                "Fickian form, and the model cannot represent voltage "
-                "hysteresis. Do not read the diffusivity as a material "
-                "property. "
-                "CALIBRATED (paper 1 v2, Section 5.2, 1 Oct 2026) on the "
-                "author's bench test of cell c1 (1C and 2C discharges to "
-                "2.0 V at 25 C, three surface thermocouples; data released "
-                "with this set): cathode D_s x0.767 (r_s^2/D_s = 4740 s), "
-                "E_a,Ds = 18.8 kJ/mol, anode theta0 = 0.796, and an "
-                "end-of-lithiation drop added to the About:Energy cathode "
-                "potential, -1.4 V ((theta - 1 + w)/w)^n for theta > 1 - w, "
-                "w = 0.131, n = 2.58, which the window-guarded fit lacked; "
-                "the OCP table of the positive electrode therefore runs to "
-                "theta = 1. The heat-transfer coefficient is the measured "
-                "22.4 W/m^2/K of the bench fixture (hA = 0.337 W/K). The "
-                "calibration also identified a clamp contact heat of 1.34 "
-                "mOhm outside the voltage path; it is a property of the "
-                "clamp and is NOT in this file. "
-                "VERSION 1.2 (1 Oct 2026): the calibrated values above. "
-                "VERSION 1.1 (27 Sep 2026): corrected the version 1.0 files, "
-                "which carried the solid conductivity sigma instead of the "
-                "effective eps_s*sigma the solver uses and a zero "
-                "heat-transfer coefficient. "
-                "LICENCE: CC-BY-SA 4.0, because it incorporates About:Energy "
-                "material. The rest of this dataset is CC BY 4.0.",
-            "References":
-                "Liu et al. 2025; About:Energy LFP BPX parameterisation "
-                "(CC-BY-SA 4.0); Nyman et al. 2008.",
-            "Model": "DFN",
-        },
-        "State": state,
-        "Parameterisation": {
-            "Cell": cell,
-            "Electrolyte": {
-                "Cation transference number": float(p.t_plus),
-                "Conductivity [S.m-1]": NYMAN_KAPPA,
-                "Diffusivity [m2.s-1]": NYMAN_DE,
-                "Conductivity activation energy [J.mol-1]": float(p.Eact_kap),
-                "Diffusivity activation energy [J.mol-1]": float(p.Eact_De),
-            },
-            "Negative electrode": _electrode(
-                L["anode"], B.ocp_graphite_aboutenergy, L["anode"].dUdT,
-                L["anode"].Eact_i0, L["anode"].Eact_Ds, B.M_REF_NEG),
-            "Positive electrode": _electrode(
-                L["cathode"], B.ocp_lfp_aboutenergy, L["cathode"].dUdT,
-                L["cathode"].Eact_i0, L["cathode"].Eact_Ds, B.M_REF_POS,
-                hi_override=1.0),
-            "Separator": {
-                "Thickness [m]": float(L["separator"].L * 1e-2),
-                "Porosity": float(L["separator"].eps_e),
-                "Transport efficiency": round(
-                    float(L["separator"].eps_e ** 1.5), 6),
-            },
-        },
+    header = {
+        "BPX": "1.0.0",
+        "Title": "BYD FC4680 LFP/graphite 4680 cylindrical cell",
+        "Description":
+            "Parameter set for the BYD FC4680, version 1.3. Geometry and "
+            "inventory: teardown of Liu et al. (2025, "
+            "doi:10.1149/1945-7111/ae1e33); cathode porosity, can wall and "
+            "separator thickness from the mass, the capacity and the winding "
+            "of the cell. Electrochemistry: About:Energy BPX parameterisation "
+            "of an LFP/graphite 2 Ah 18650 (github.com/About-Energy-"
+            "OpenSource/About-Energy-BPX-Parameterisation, CC-BY-SA 4.0). "
+            "Electrolyte: Nyman et al. (2008). CALIBRATED on the 1C and 2C "
+            "discharges of cell c1 of this work, with 95 % intervals: cathode "
+            "diffusivity = transferred value x 0.73 (0.48 to 1.22), diffusion "
+            f"time r_s^2/D_s = {ca.rs ** 2 / ca.Ds:.0f} s, its activation "
+            f"energy {ca.Eact_Ds / 1e3:.1f} kJ/mol (4 to 38), and the width "
+            f"{B.OCP_DROP_W:.3f} (0.15 to 0.26) of the end-of-lithiation term "
+            "-1.4 V ((theta - 1 + w)/w)^4 for theta > 1 - w, which is added "
+            "to the cathode potential. The diffusivity is an effective value "
+            "for a two-phase material. The set has no hysteresis. Not in this "
+            "file, because BPX has no field for them: series resistance "
+            f"{1e3 * p.R_series:.3f} mOhm, contact heat (zero in this set), "
+            "thermal balance of the wound cell. The heat-transfer coefficient "
+            "is that of the bench fixture (hA = 0.334 W/K). Calibrated with "
+            "the quartic particle profile. Valid for this cell, from 23 to "
+            "about 50 degC and up to 2C. VERSIONS: 1.3 (29 Dec 2026) three "
+            "calibrated parameters with intervals, contact heat zero. 1.2 (1 "
+            "Oct 2026) six calibrated parameters. 1.1 (27 Sep 2026) effective "
+            "solid conductivity eps_s*sigma instead of sigma. Licence: "
+            "CC-BY-SA 4.0, because the file contains material of About:Energy.",
+        "References":
+            "Liu et al. 2025; About:Energy LFP/graphite BPX parameterisation "
+            "(CC-BY-SA 4.0); Nyman et al. 2008.",
+        "Model": "DFN",
     }
+    return _file(p, cell, state, header,
+                 _electrode(an, _thin(p.ocp_neg), (an.theta_min, an.theta0),
+                            _mref_to_k(an, p)),
+                 _electrode(ca, _thin(p.ocp_pos), (ca.theta0, 1.0),
+                            _mref_to_k(ca, p)), L["separator"])
 
 
 def _mref_to_k(layer, p):
@@ -384,10 +369,16 @@ def provenance_records():
             lfp_value=None if b["value"] is None else b["value"] * factor,
             lfp_tag=b["tag"], lfp_source=b["note"],
             open_issue=b.get("open") or ""))
+    for b in B.lithiation_rows():               # rows of the LFP set only
+        out.append(dict(
+            group=b["group"], parameter=b["field"], symbol=b["symbol"],
+            unit=b["unit"], nmc_value=None, nmc_tag="", nmc_source="",
+            lfp_value=b["value"], lfp_tag=b["tag"], lfp_source=b["note"],
+            open_issue=""))
     return out
 
 
-def write(dest="data", verify=True):
+def write(dest=DEST, verify=True):
     os.makedirs(dest, exist_ok=True)
     files = []
 
@@ -406,6 +397,17 @@ def write(dest="data", verify=True):
         w.writerows(recs)
     files.append(path)
 
+    import gw4680 as G
+    path = os.path.join(dest, "parameters_nmc.csv")
+    with open(path, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["section", "parameter", "symbol", "value", "unit",
+                    "provenance", "note"])
+        for r in G.parameter_rows():
+            w.writerow([r["group"], r["field"], r["symbol"] or "", r["value"],
+                        r["unit"], r["tag"], r["note"]])
+    files.append(path)
+
     path = os.path.join(dest, "parameters_both_cells.json")
     with open(path, "w") as fh:
         json.dump(recs, fh, indent=1)
@@ -422,7 +424,7 @@ def write(dest="data", verify=True):
 # ---------------------------------------------------------------------------
 #  VERIFICATION -- a file that has not been loaded back is not an export
 # ---------------------------------------------------------------------------
-def verify_exports(dest="data"):
+def verify_exports(dest=DEST):
     """[D] Load both files with PyBaMM and check they describe our cells.
 
     Writing JSON always succeeds. The question is whether the file, read by
@@ -464,6 +466,9 @@ def verify_exports(dest="data"):
                 ("conductivity [S.m-1]",
                  pv[f"{dom} electrode conductivity [S.m-1]"],
                  lay.sigma_eff * 1e2),        # eps_s * sigma, as the solver
+                ("active material fraction",
+                 pv[f"{dom} electrode active material volume fraction"],
+                 lay.eps_s),
             ]
             for what, got, want in checks:
                 rel = abs(got - want) / abs(want) if want else abs(got)
@@ -493,7 +498,7 @@ def verify_exports(dest="data"):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--dest", default="data")
+    ap.add_argument("--dest", default=DEST)
     ap.add_argument("--no-verify", action="store_true")
     a = ap.parse_args()
     write(a.dest, not a.no_verify)

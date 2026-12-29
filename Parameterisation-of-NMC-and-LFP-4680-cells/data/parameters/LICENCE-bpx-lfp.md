@@ -31,12 +31,13 @@ half the parameter set.
 
 ## If you want the unencumbered part
 
-`data/parameters/parameters_both_cells.csv` contains the FC4680's geometry, inventory and
+`data/parameters/parameters_lfp.csv` contains the FC4680's geometry, inventory and
 determined quantities with their provenance, and **no transferred
 electrochemistry**. It is CC BY 4.0 like the rest of the dataset.
 
 ## The NMC file
 
-`data/parameters/bpx_nmc4680.json` is CC BY 4.0. Its geometry is ours and its
-electrochemistry comes from Chen et al. (2020), a published paper whose
+`data/parameters/bpx_nmc4680.json` is CC BY 4.0. Its geometry is ours, its potentials are
+derived from the raw data of Ank et al. (2023, doi:10.14459/2023mp1725661, CC BY 4.0), and the
+rest of its electrochemistry comes from Chen et al. (2020), a published paper whose
 parameter values are facts and which PyBaMM itself ships.

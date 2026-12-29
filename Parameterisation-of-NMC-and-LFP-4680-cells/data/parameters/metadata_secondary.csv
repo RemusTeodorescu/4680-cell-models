@@ -7,15 +7,17 @@ LFP-FC4680-LIU2025,can_height,80.2,mm,M
 LFP-FC4680-LIU2025,can_wall_thickness,0.4182,mm,E
 NMC-4680-ANK2023,cathode_length,3267,mm,M
 NMC-4680-ANK2023,cathode_coating_per_side,85,um,M
-NMC-4680-ANK2023,anode_coating_per_side,126,um,E
+NMC-4680-ANK2023,anode_coating_per_side,126,um,M
 NMC-4680-ANK2023,cathode_porosity,0.335,-,L
-NMC-4680-ANK2023,anode_porosity,0.25,-,L
+NMC-4680-ANK2023,anode_porosity,0.296537,-,D from the loading
 NMC-4680-ANK2023,collector_disk_thickness,0.2,mm,M
 NMC-4680-ANK2023,insulator_thickness,0.65,mm,M
 NMC-4680-ANK2023,insulator_count,1,-,M
 NMC-4680-ANK2023,current_collection,tabless,-,M
 NMC-4680-ANK2023,core,"5 mm void, no mandrel",-,M
-NMC-4680-ANK2023,N_P_ratio,0.999512,-,D
+NMC-4680-ANK2023,anode_capacity_from_loading,33.2026,Ah,D
+NMC-4680-ANK2023,anode_capacity_cycling,25.7587,Ah,D from the C/20 curves
+NMC-4680-ANK2023,N_P_ratio,1.14018,-,D
 LFP-FC4680-LIU2025,cathode_height,69,mm,M
 LFP-FC4680-LIU2025,cathode_length,5370,mm,M
 LFP-FC4680-LIU2025,anode_height,71,mm,M

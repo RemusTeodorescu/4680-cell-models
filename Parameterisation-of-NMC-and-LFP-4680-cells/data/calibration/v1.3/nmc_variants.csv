@@ -1,0 +1,38 @@
+# NMC cell: calibrations with other weights, data, inputs and model choices. The four parameters are fitted again in each case, unless a value is stated in the first column. J of other weights or data is not comparable.
+# J: cost, Equation (12) of the paper. Search grid. tau_c: diffusion time of the cathode; R_c: contact resistance of the holder, heat only; E_a: activation energy of the cathode diffusivity; f_e: factor on the electrolyte transport in the electrodes.
+case,J,tau_c_s,R_c_mOhm,E_a_kJ_per_mol,f_e,other,T_rms_1C_K,T_rms_2C_K,V_rms_1C_mV,V_rms_2C_mV,peak_error_1C_K,peak_error_2C_K,charge_error_1C_Ah,charge_error_2C_Ah,capacity_C3_Ah
+"potentials of Chen et al. (2020) and anode capacity of the loading, 33.2 Ah",29.411,6568.3,0.5113,13.94,0.3957,,0.329,1.39,61.2,48.1,-0.156,-0.189,0.0271,-0.015,22.46
+"potentials from the literature: graphite of About:Energy, NMC811 of Chen et al. (2020); capacity and windows from the C/20 curves",16.609,4549.8,1.908,2.467,0.5739,,0.775,1.49,21.5,25.9,-0.16,0.355,-0.0139,-0.0128,22.48
+series resistance free,12.026,4436.9,1.748,2.53,0.5409,additional series resistance -0.009 mOhm,0.619,1.3,5.75,19.9,-0.146,0.225,-0.00871,-0.0163,22.46
+"exchange current densities, activation energies and cathode conductivity of Chen et al. (2020)",54.737,4764,1.679,0.3508,1.539,,0.467,1.45,12,21.3,0.203,0.17,0.109,-0.0249,22.44
+"the same, with a common factor on the exchange current densities",12.486,5415.4,1.59,6.739,0.6364,factor on both exchange current densities 3.363,0.705,1.33,7.69,27,-0.161,0.265,-0.0224,0.00198,22.46
+exchange current densities of O'Regan et al. (2022) as one function of temperature (as in PyBaMM),11.7,4995.6,1.704,5.451,0.559,,0.712,1.34,5.94,22,-0.131,0.251,-0.0376,-0.00345,22.46
+common factor on the exchange current densities,11.466,4540.9,1.761,3.666,0.5273,factor on both exchange current densities 1.132,0.664,1.34,5.07,19.2,-0.144,0.242,-0.03,-0.0102,22.46
+factor on the exchange current density of the anode,11.578,4542.3,1.763,3.629,0.5283,factor on the exchange current density of the anode 1.183,0.669,1.34,5.06,19,-0.141,0.242,-0.0289,-0.0109,22.46
+conductivity of the cathode 0.18 S/m,14.911,4510.6,1.706,3.401,0.5932,,0.589,1.18,6.83,22.3,-0.163,0.217,0.0152,-0.0159,22.46
+entropic coefficient of the anode through all measured points,18.003,2831.3,1.551,0,0.4898,,0.727,1.63,7.34,16.9,0.557,-0.189,-0.0215,-0.0045,22.46
+R_c = 1 mOhm,28.654,9494,1,11.45,0.6577,,0.641,1.78,28.1,45.6,0.506,-0.675,-0.0582,0.00285,22.46
+hA = 0.178 W/K,15.04,3916.2,1.633,0.9685,0.53,,0.682,1.56,5.15,18.8,-0.0719,0.0925,-0.00144,-0.0276,22.46
+entropic coefficients halved,7.9582,4968.5,1.542,3.695,0.5547,,0.423,0.933,6.16,17.9,-0.29,0.0572,0.000424,-0.0153,22.45
+quartic particle profile,14.101,3898.9,1.808,0.5065,0.5325,,0.676,1.31,4.74,17.7,-0.28,0.293,-0.00435,-0.0208,22.46
+diffusivity of the cathode times the thermodynamic factor of its potential,18.326,6628.6,1.234,0.2473,0.5901,,0.454,1.23,20.6,47.4,-0.739,0.352,-0.00615,0.00018,22.45
+potentials and windows from the C/20 charge alone,14.005,3940.2,2.119,0.3834,0.5916,,0.728,1.22,15.8,24.7,-0.476,0.394,-0.0444,-0.00487,22.54
+potentials and windows from the C/20 discharge alone,13.82,4658.1,1.384,3.636,0.4952,,0.603,1.41,7.83,16.7,0.0405,0.122,0.00336,-0.0211,22.36
+anode diffusivity free,11.777,4337.3,1.738,2.057,0.544,factor on the anode diffusivity 0.727,0.591,1.24,9.74,21.8,-0.182,0.222,-0.00897,-0.0154,22.42
+calibrated on the 1C charge alone,3.7991,4154.9,1.928,0.008504,0.5423,,0.531,1.3,5.19,19.5,0.13,1.1,0.0149,-0.119,22.46
+calibrated on the 2C charge alone,10.099,3759.5,1.8,0,0.5345,,0.735,1.3,5.16,16.4,-0.392,0.103,0.0139,-0.00899,22.46
+"thermal conductivity of coatings and separator x 0.79 (roll, through the layers: 1.04 W/m/K)",12.214,4290,1.808,1.954,0.5347,,0.633,1.29,5.59,19.7,-0.17,0.217,-0.00761,-0.0172,22.46
+"thermal conductivity of coatings and separator x 0.5 (roll, through the layers: 0.66 W/m/K)",12.565,3946.9,1.972,0.4824,0.5182,,0.672,1.28,5.37,19.5,-0.226,0.227,-0.000413,-0.0197,22.46
+"thermal conductivity of coatings and separator x 0.3 (roll, through the layers: 0.39 W/m/K)",13.066,3864.1,2.187,0,0.4996,,0.724,1.23,5.88,21.2,-0.266,0.212,-0.00105,-0.0119,22.46
+weight of the temperature x 4,35.195,4755.1,1.707,3.948,0.5329,,0.524,1.25,7.96,23.6,0.0428,0.349,-0.0793,-0.063,22.46
+weight of the temperature / 4,5.7338,4258.1,1.757,1.838,0.5431,,0.667,1.31,5.22,18.5,-0.246,0.139,0.0124,-0.00423,22.46
+weight of the peak x 4,12.39,4940.9,1.67,4.29,0.549,,0.59,1.31,7.37,22.2,-0.0713,0.077,-0.0174,-0.0118,22.46
+weight of the peak / 4,11.656,3951.7,1.835,0.7014,0.5335,,0.632,1.28,5.07,17.8,-0.188,0.451,-0.00195,-0.0196,22.46
+weight of the charge x 4,12.06,4444.4,1.749,2.621,0.5427,,0.621,1.3,5.7,19.6,-0.153,0.223,-0.00273,-0.00389,22.46
+weight of the charge / 4,11.956,4355.2,1.745,2.144,0.5378,,0.617,1.27,5.83,20.5,-0.146,0.232,-0.0264,-0.0535,22.46
+weight of the voltage x 4,14.594,3774.8,1.833,0,0.5339,,0.692,1.29,5.14,16.5,-0.309,0.301,0.0143,-0.00768,22.46
+weight of the voltage / 4,11.156,4822.2,1.699,3.874,0.5464,,0.582,1.3,7.02,21.8,-0.0575,0.183,-0.0192,-0.017,22.46
+without the voltage,10.829,4981.9,1.679,4.396,0.5482,,0.568,1.3,7.65,22.6,-0.0212,0.163,-0.0237,-0.0174,22.46
+weight of the current steps x 4,18.987,3986,1.81,0.3871,0.5423,,0.688,1.29,5.01,17.2,-0.278,0.258,0.0297,-0.0271,22.46
+weight of the current steps / 4,10.187,4567.4,1.728,3.155,0.5414,,0.599,1.29,6.25,20.7,-0.11,0.214,-0.0199,-0.0125,22.46
+without the current steps,9.5616,4578.1,1.727,3.216,0.5411,,0.596,1.29,6.3,20.8,-0.105,0.217,-0.0219,-0.0124,22.46

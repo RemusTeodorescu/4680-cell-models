@@ -4,6 +4,7 @@ Metadata organised into the three tiers proposed by:
   metadata_primary.csv    minimal mandatory record, per cell
   metadata_secondary.csv  cell and electrode design
   metadata_tertiary.csv   simulation model parameters
+  closure_audits.csv      the closure checks as plain numbers
   quality_audits.csv      closure audits: quality control on
                           the tertiary tier, against measurements
                           never used to build the parameter set

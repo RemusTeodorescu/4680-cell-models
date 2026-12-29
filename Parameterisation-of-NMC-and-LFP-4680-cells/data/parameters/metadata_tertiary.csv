@@ -9,19 +9,19 @@ NMC-4680-ANK2023,anode,rho,$\rho$,1.9093939393939394,g/cm^3,E,Graphite composite
 NMC-4680-ANK2023,anode,cp,$c_p$,0.8955137733239622,J/g/K,E,Typical graphite electrode.
 NMC-4680-ANK2023,anode,lam,$\lambda$,0.015,W/cm/K,E,1.5 W/m/K through-plane composite.
 NMC-4680-ANK2023,anode,sigma,$\sigma$,2.15,S/cm,L,[S1] 215 S/m.
-NMC-4680-ANK2023,anode,eps_e,$\varepsilon_e$,0.29653679653679654,-,D,"1 - eps_s, as in [S1], which counts all anode solid as active. [S1] gave 0.25."
-NMC-4680-ANK2023,anode,eps_s_explicit,$\varepsilon_s$,0.7034632034632035,-,D,[S6] loading 19.5 mg/cm^2 over the 126 um coating at the composite solid density of 2.20 g/cm^3. [S1] gave 0.75.
+NMC-4680-ANK2023,anode,eps_e,$\varepsilon_e$,0.29653679653679654,-,D,One minus the solid fraction of 0.703 that follows from the loading of 19.5 mg/cm^2 over 126 um and a density of the solid of 2.20 g/cm^3 [S6].
+NMC-4680-ANK2023,anode,eps_s_explicit,$\varepsilon_s$,0.5457493575517466,-,D,"Volume fraction of the graphite that takes part in the cycling: 77.6 % of the solid fraction of 0.703, from the C/20 curves of the cell and the measured potentials."
 NMC-4680-ANK2023,anode,rs,$r_s$,5.86,um,L,[S1] 5.86 um.
 NMC-4680-ANK2023,anode,cs_max,"$c_{s,\max}$",0.030555,mol/cm^3,L,"[S1] Table VII, 30555 mol/m^3, MEASURED variant. See the note on the two cs_max variants in the provenance section."
-NMC-4680-ANK2023,anode,theta0,$\theta_0$,0.70031,-,E,"Window calibration (27 Sep 2026): solved with the other electrode's value so that OCV(100 %) = 4.2 V and a C/20 discharge to 2.5 V delivers 22.31 Ah (Ank et al. 2023), with the Chen2020 OCP functions and the loadings kept, giving 0.701; left free in the thermal calibration of 1 Oct 2026 (paper 1 Section 5.1), which returned 0.700. Chen2020 [S1] gave 0.9014."
-NMC-4680-ANK2023,anode,theta_min,$\theta_{\min}$,0.02741,-,D,End of the C/20 discharge to 2.5 V after the window calibration.
+NMC-4680-ANK2023,anode,theta0,$\theta_0$,0.879057,-,D,"At 100 % state of charge, from the fit of the C/20 curves with the measured potentials. Chen2020 [S1] gave 0.9014."
+NMC-4680-ANK2023,anode,theta_min,$\theta_{\min}$,0.002,-,D,"End of the C/20 discharge to 2.5 V, where the scale starts."
 NMC-4680-ANK2023,anode,Ds,$D_s$,3.3e-10,cm^2/s,L,[S2] 3.3e-14 m^2/s.
-NMC-4680-ANK2023,anode,m_ref,$m_{\mathrm{ref}}$,0.0648,(A/cm^2)(cm^3/mol)^1.5,L,[S2] 6.48e-7 in SI units.
+NMC-4680-ANK2023,anode,m_ref,$m_{\mathrm{ref}}$,0.20698921028757192,(A/cm^2)(cm^3/mol)^1.5,L,"Exchange current density of 1.0 A/m^2 at half lithiation, 25 degC and 1.0 M, O'Regan et al. (2022) [S7], measured on the LG M50 electrodes. [S1] corresponds to 0.31 A/m^2."
 NMC-4680-ANK2023,anode,alpha_a,$\alpha_a$,0.5,-,L,Symmetric kinetics.
 NMC-4680-ANK2023,anode,alpha_c,$\alpha_c$,0.5,-,L,Symmetric kinetics.
-NMC-4680-ANK2023,anode,Eact_i0,"$E_{a,i_0}$",35000.0,J/mol,E,Typical graphite charge-transfer activation energy; [S1] is isothermal and reports none.
+NMC-4680-ANK2023,anode,Eact_i0,"$E_{a,i_0}$",54800.0,J/mol,L,"O'Regan et al. (2022) [S7], mean over the stoichiometry. [S1] gave 35 kJ/mol."
 NMC-4680-ANK2023,anode,Eact_Ds,"$E_{a,D_s}$",30000.0,J/mol,E,Typical graphite solid-diffusion value.
-NMC-4680-ANK2023,anode,dUdT,$\partial U/\partial T$,4.4526620648567506e-05,V/K,L,"O'Regan et al. (2022), measured on the LG M50 electrodes of [S1], as a function of stoichiometry. The value shown is its average over the working window."
+NMC-4680-ANK2023,anode,dUdT,$\partial U/\partial T$,2.6810728457696226e-05,V/K,L,"O'Regan et al. (2022), measured on the LG M50 electrodes of [S1], as a function of stoichiometry. The value shown is its average over the working window."
 NMC-4680-ANK2023,separator,L,$L_{\mathrm{sep}}$,12.000000000000002,um,L,"[S1] LG M50 value. [S4] notes the 4680 separator is ceramic-coated on the cathode side, not captured."
 NMC-4680-ANK2023,separator,rho,$\rho$,1.0556999999999999,g/cm^3,E,Polyethylene wetted with carbonate.
 NMC-4680-ANK2023,separator,cp,$c_p$,1.6925179501752394,J/g/K,E,Wetted polyethylene.
@@ -32,20 +32,20 @@ NMC-4680-ANK2023,cathode,L,$L_+$,85.0,um,M,"[S5] ~85 um, taken as measured rathe
 NMC-4680-ANK2023,cathode,rho,$\rho$,3.4012000000000002,g/cm^3,E,NMC811 composite including binder and electrolyte.
 NMC-4680-ANK2023,cathode,cp,$c_p$,0.9214708338233564,J/g/K,E,Typical NMC electrode.
 NMC-4680-ANK2023,cathode,lam,$\lambda$,0.015,W/cm/K,E,1.5 W/m/K through-plane composite.
-NMC-4680-ANK2023,cathode,sigma,$\sigma$,0.0018,S/cm,L,[S1] 0.18 S/m.
+NMC-4680-ANK2023,cathode,sigma,$\sigma$,0.00847,S/cm,L,"O'Regan et al. (2022) [S7], 0.847 S/m. [S1] gave 0.18 S/m on a coating removed with tape."
 NMC-4680-ANK2023,cathode,eps_e,$\varepsilon_e$,0.335,-,L,"[S1] porosity; [S5] reports 30--40 %, consistent."
 NMC-4680-ANK2023,cathode,eps_s_explicit,$\varepsilon_s$,0.665,-,L,[S1] active-material volume fraction.
 NMC-4680-ANK2023,cathode,rs,$r_s$,5.22,um,L,[S1] 5.22 um.
 NMC-4680-ANK2023,cathode,cs_max,"$c_{s,\max}$",0.051555,mol/cm^3,L,"[S1] Table VII, 51555 mol/m^3, MEASURED variant. The calibrated [S2] value of 63104 would give 27.5 Ah, above every reported 4680 capacity."
-NMC-4680-ANK2023,cathode,theta0,$\theta_0$,0.26379,-,E,"Window calibration (27 Sep 2026): solved with the other electrode's value so that OCV(100 %) = 4.2 V and a C/20 discharge to 2.5 V delivers 22.31 Ah (Ank et al. 2023), with the Chen2020 OCP functions and the loadings kept. Chen2020 [S1] gave 0.2661."
-NMC-4680-ANK2023,cathode,theta_max,$\theta_{\max}$,0.88946,-,D,"End of the C/20 discharge to 2.5 V after the window calibration. It replaces 0.8841, which set the window to 22.078 Ah but did not stop the discharge: with the transferred theta0 the model delivered 26.1 Ah at C/3, +18 %. Check not used in the calibration: C/3 now gives 22.083 Ah (+0.02 %)."
-NMC-4680-ANK2023,cathode,Ds,$D_s$,3.392902502801644e-11,cm^2/s,E,"Set through the diffusion time tau_c = r_s^2/D_s with r_s [L]. Calibrated 1 Oct 2026 on the 1C/2C charge test of Ank et al. (2023) (paper 1 Section 5.1): tau_c = 8031 s (3.39e-15 m^2/s), within x1.2 of the transferred 6812 s of [S2] (4.0e-15 m^2/s). The transferred set of the paper used 700 s, chosen below the resistance-based heat of About:Energy."
-NMC-4680-ANK2023,cathode,m_ref,$m_{\mathrm{ref}}$,0.342,(A/cm^2)(cm^3/mol)^1.5,L,[S2] 3.42e-6 in SI units.
+NMC-4680-ANK2023,cathode,theta0,$\theta_0$,0.265,-,D,"At 100 % state of charge. Sets the scale of the cathode stoichiometry, close to the 0.2661 of Chen2020 [S1]; the potential is placed on this scale by the fit of the C/20 curves."
+NMC-4680-ANK2023,cathode,theta_max,$\theta_{\max}$,0.897408,-,D,"End of the C/20 discharge to 2.5 V. The C/3 capacity, not used, is 22.46 Ah against 22.40 Ah measured on this cell."
+NMC-4680-ANK2023,cathode,Ds,$D_s$,6.162565587117785e-11,cm^2/s,E,"Calibrated through the diffusion time tau_c = r_s^2/D_s = 4422 s (95 % interval 2800 to 6900 s). [S2] 4.0e-15 m^2/s, 6812 s."
+NMC-4680-ANK2023,cathode,m_ref,$m_{\mathrm{ref}}$,0.30668971585378524,(A/cm^2)(cm^3/mol)^1.5,L,"Exchange current density of 2.5 A/m^2 at half lithiation, 25 degC and 1.0 M, O'Regan et al. (2022) [S7]. [S1] corresponds to 2.8 A/m^2."
 NMC-4680-ANK2023,cathode,alpha_a,$\alpha_a$,0.5,-,L,Symmetric kinetics.
 NMC-4680-ANK2023,cathode,alpha_c,$\alpha_c$,0.5,-,L,Symmetric kinetics.
-NMC-4680-ANK2023,cathode,Eact_i0,"$E_{a,i_0}$",17800.0,J/mol,E,Typical NMC charge-transfer value.
-NMC-4680-ANK2023,cathode,Eact_Ds,"$E_{a,D_s}$",11000.0,J/mol,E,"Calibrated 1 Oct 2026 with tau_c on the charge test of Ank et al. (2023): 11.0 kJ/mol (transferred set: 25 kJ/mol, a typical NMC value)."
-NMC-4680-ANK2023,cathode,dUdT,$\partial U/\partial T$,-1.927823268863511e-05,V/K,L,"O'Regan et al. (2022), LG M50 NMC811, as a function of stoichiometry; window average shown."
+NMC-4680-ANK2023,cathode,Eact_i0,"$E_{a,i_0}$",31100.0,J/mol,L,"O'Regan et al. (2022) [S7], mean over the stoichiometry. [S1] gave 17.8 kJ/mol."
+NMC-4680-ANK2023,cathode,Eact_Ds,"$E_{a,D_s}$",2530.0,J/mol,E,"Calibrated with tau_c: 2.5 kJ/mol (95 % interval 0 to 10). Transferred set: 12 kJ/mol, O'Regan et al. (2022) [S7]."
+NMC-4680-ANK2023,cathode,dUdT,$\partial U/\partial T$,-1.9704518613293233e-05,V/K,L,"O'Regan et al. (2022), LG M50 NMC811, as a function of stoichiometry; window average shown."
 NMC-4680-ANK2023,Al,L,$L_{\mathrm{Al}}/2$,5.0,um,M,Half of the 10 um foil [S5].
 NMC-4680-ANK2023,Al,rho,$\rho$,2.7,g/cm^3,L,Pure aluminium.
 NMC-4680-ANK2023,Al,cp,$c_p$,0.9,J/g/K,L,Pure aluminium.
@@ -73,11 +73,97 @@ NMC-4680-ANK2023,format,jelly-roll outer radius,,2.225,cm,M,"[S6] measure the ro
 NMC-4680-ANK2023,format,full winding period,,0.046400000000000004,cm,E,"Derived, not independent: Al + 2 cathode + 2 separator + 2 anode + Cu. Sets the radius-vs-winding-length map."
 NMC-4680-ANK2023,format,can-surface heat transfer coefficient,,0.005,W/cm^2/K,E,"50 W/m^2/K on the can outer surface, representative of a 4680 in a liquid-cooled pack with side-wall contact. No 4680-specific measurement found. This dominates the predicted temperature rise: at 1C the can-side convection is ~80 % of the total thermal resistance, so halving it nearly doubles the steady temperature rise. Sweep it before trusting any thermal number from this model."
 NMC-4680-ANK2023,format,hardware series resistance,,0.0005,ohm,E,"Welds, end discs, can, terminals and contact resistance. Not resolved by any 2-D slab model. Chosen so that the total modelled DCIR lands inside the 5.4-7 mOhm of [S5]; the electrochemistry supplies the rest. Pure fitting parameter."
-NMC-4680-ANK2023,format,"holder contact resistance, heat only",,0.00094,ohm,E,"I^2 R_c at the can node, outside the voltage path, during the charge; calibrated 1 Oct 2026 on the charge test of Ank et al. (2023). Equals 0.5 mOhm per terminal, the value Ank et al. estimate for their holder. A property of the holder of that test, not of the cell (R_CONTACT_ANK)."
-NMC-4680-ANK2023,correlation,$U_+(\theta)$,$U_+(\theta)$,4.292194837306072,V,L,"NMC811 open-circuit potential, `nmc_LGM50_ocp_Chen2020` [S1, S2], reproduced verbatim. Full form in Eq. (\ref{eq:ocppos})."
-NMC-4680-ANK2023,correlation,$U_-(\theta)$,$U_-(\theta)$,0.09219042368174031,V,L,"Graphite open-circuit potential, `graphite_LGM50_ocp_Chen2020` [S1, S2]. The LG M50 anode carries a few per cent SiOx whereas [S4] reports the 4680 anode as silicon-free; the fit is transferred with that caveat. Full form in Eq. (\ref{eq:ocpneg})."
+NMC-4680-ANK2023,format,"holder contact resistance, heat only",,0.001747,ohm,E,"Heat I^2 R_c in the can node, not in the voltage. Calibrated, 95 % interval 1.4 to 2.0 mOhm. It belongs to the test holder of Ank et al. (2023), not to the cell. They estimate 0.5 mOhm per terminal."
+NMC-4680-ANK2023,format,"electrolyte transport in both electrodes, factor f_e",,0.5412,-,E,"Factor on the effective conductivity and diffusivity of the Bruggeman relation. Calibrated, 95 % interval 0.48 to 0.59."
+NMC-4680-ANK2023,correlation,$U_+(\theta)$,$U_+(\theta)$,4.246190277953254,V,M,"NMC811 open-circuit potential, measured on the cathode of this cell type in a three-electrode cell at C/43 (raw data of Ank et al. 2023); table potentials_nmc.csv."
+NMC-4680-ANK2023,correlation,$U_-(\theta)$,$U_-(\theta)$,0.08190192611304073,V,M,"Graphite open-circuit potential, measured on the anode of this cell type in a three-electrode cell at C/43 (raw data of Ank et al. 2023), extended above theta = 0.80; table potentials_nmc.csv."
 NMC-4680-ANK2023,correlation,$\kappa(c_e)$,$\kappa(c_e)$,0.009487000000000006,S/cm,L,"Electrolyte ionic conductivity [S3]. About nine times the plasticised-gel value of Gu & Wang, which is why the electrolyte ohmic loss stops dominating the polarisation budget. Full form in Eq. (\ref{eq:kappa})."
 NMC-4680-ANK2023,correlation,$D_e(c_e)$,$D_e(c_e)$,1.7694000000000006e-06,cm^2/s,L,"Salt diffusivity [S3], about 2.4 times the Gu & Wang gel value. Full form in Eq. (\ref{eq:de})."
+LFP-FC4680-LIU2025,Cu,L,$L_{\mathrm{Cu}}/2$,5.0,um,M,"[S4] ~10 um. The model resolves one half-stack about the foil centreline, so the Layer below carries half of this."
+LFP-FC4680-LIU2025,Cu,rho,$\rho$,8.96,g/cm^3,L,Pure copper.
+LFP-FC4680-LIU2025,Cu,cp,$c_p$,0.385,J/g/K,L,Pure copper.
+LFP-FC4680-LIU2025,Cu,lam,$\lambda$,4.01,W/cm/K,L,Pure copper.
+LFP-FC4680-LIU2025,Cu,sigma,$\sigma$,596000.0,S/cm,L,Pure copper.
+LFP-FC4680-LIU2025,anode,L,$L_-$,54.5,um,M,"CELL-SPECIFIC. [S4] ~125 um through-sheet less 10 um Cu, halved: 54.5 um per side. [S2]'s 18650 has 44.4 um."
+LFP-FC4680-LIU2025,anode,rho,$\rho$,1.8873800000000003,g/cm^3,D,Phase-consistent: solid and electrolyte counted once each at the derived porosity.
+LFP-FC4680-LIU2025,anode,cp,$c_p$,0.9083625131134164,J/g/K,D,"Phase-consistent, as above."
+LFP-FC4680-LIU2025,anode,lam,$\lambda$,0.0104,W/cm/K,E,"1.04 W/m/K composite, as the NMC set."
+LFP-FC4680-LIU2025,anode,sigma,$\sigma$,0.0746,S/cm,L,[S2] 7.46 S/m.
+LFP-FC4680-LIU2025,anode,eps_e,$\varepsilon_e$,0.319,-,D,"DERIVED from [S4]'s measured anode areal capacity, 2.34 mAh/cm^2, inverted through Q'' = eps_s L cs_max dtheta F. Superseded a 0.28 estimate, which over-predicted that capacity by 6.2 %.
+    This is the LFP set's mutual-corroboration result and it is worth stating in the paper. The anode enters NONE of the three closures that determine the cathode porosity, the can wall and the separator, so this is an independent route on an independent electrode -- and it gives 0.319 against the cathode's triangulated 0.331. Two unrelated determinations landing within 0.012 is what a pair of electrodes calendered on one line should look like, and neither was tuned toward the other.
+    [S2]'s 18650 has 0.207 for its anode. Again the difference is the cell, not the chemistry."
+LFP-FC4680-LIU2025,anode,eps_s_explicit,$\varepsilon_s$,0.621,-,D,"1 - porosity - 6 % binder and carbon, the binder fraction confirmed from [S2]'s own a_s and particle radius."
+LFP-FC4680-LIU2025,anode,rs,$r_s$,4.8,um,L,[S2] 4.8 um.
+LFP-FC4680-LIU2025,anode,cs_max,"$c_{s,\max}$",0.0314,mol/cm^3,L,"[S2] 31400 mol/m^3. The NMC set carries 33133 from [S1] for the same graphite -- a 5 % difference between two fits of the same material, which is the size of the uncertainty such transfers carry."
+LFP-FC4680-LIU2025,anode,theta0,$\theta_0$,0.82258,-,L,"[S2] maximum stoichiometry. A calibration ends at this upper limit of the range, so the transferred value is kept."
+LFP-FC4680-LIU2025,anode,theta_min,$\theta_{\min}$,0.0016261,-,L,[S2].
+LFP-FC4680-LIU2025,anode,Ds,$D_s$,9.599999999999999e-11,cm^2/s,L,[S2] 9.6e-15 m^2/s.
+LFP-FC4680-LIU2025,anode,m_ref,$m_{\mathrm{ref}}$,0.06677513871213382,(A/cm^2)(cm^3/mol)^1.5,L,"[S2] 6.872e-6 mol/m^2/s, same conversion."
+LFP-FC4680-LIU2025,anode,alpha_a,$\alpha_a$,0.5,-,L,Symmetric transfer coefficient.
+LFP-FC4680-LIU2025,anode,alpha_c,$\alpha_c$,0.5,-,L,Symmetric transfer coefficient.
+LFP-FC4680-LIU2025,anode,Eact_i0,"$E_{a,i_0}$",55000.0,J/mol,L,[S2] 55 kJ/mol.
+LFP-FC4680-LIU2025,anode,Eact_Ds,"$E_{a,D_s}$",30000.0,J/mol,L,[S2] 30 kJ/mol.
+LFP-FC4680-LIU2025,anode,dUdT,$\partial U/\partial T$,3.620567219421135e-05,V/K,L,"[S2] analytic expression, averaged over the working window, as the NMC set's O'Regan et al. (2022) curve."
+LFP-FC4680-LIU2025,separator,L,$L_{\mathrm{sep}}$,13.73,um,D,"TRIANGULATED, not assumed -- see byd_triangulate. [S4] do not report it, and it cannot be taken from [S2] (20 um) because at that thickness the wound roll does not fit inside the can. It is determined instead by the mass, capacity and volume closures solved simultaneously, which give 13.7 um. Superseded values: 12 um assumed by analogy with the NMC cell, and [S2]'s 20 um. revision of byd_parts assumed 12 um by analogy with the NMC cell's LG M50 separator; [S2]'s value is for an LFP cell and is preferred. The winding-period closure in byd_parts must be re-run against this value."
+LFP-FC4680-LIU2025,separator,rho,$\rho$,1.0556999999999999,g/cm^3,D,Phase-consistent.
+LFP-FC4680-LIU2025,separator,cp,$c_p$,1.6925179501752394,J/g/K,D,Phase-consistent.
+LFP-FC4680-LIU2025,separator,lam,$\lambda$,0.0033,W/cm/K,E,"0.33 W/m/K, as the NMC set."
+LFP-FC4680-LIU2025,separator,eps_e,$\varepsilon_e$,0.47,-,L,"[S2] 0.47, identical to the NMC set's assumption."
+LFP-FC4680-LIU2025,separator,eps_p,$\varepsilon_p$,0.53,-,D,"Polymer remainder, 1 - porosity."
+LFP-FC4680-LIU2025,cathode,L,$L_+$,69.99999999999999,um,D,"CELL-SPECIFIC. Derived from [S4]'s ~150 um through-sheet measurement less the 10 um Al foil, halved: 70 um per side. [S2]'s 18650 has 64.3 um -- close, but this cell's value is measured and is used."
+LFP-FC4680-LIU2025,cathode,rho,$\rho$,2.67842,g/cm^3,D,Phase-consistent at the triangulated porosity.
+LFP-FC4680-LIU2025,cathode,cp,$c_p$,0.9931746178717304,J/g/K,D,Phase-consistent.
+LFP-FC4680-LIU2025,cathode,lam,$\lambda$,0.015,W/cm/K,E,"1.5 W/m/K composite, as the NMC set."
+LFP-FC4680-LIU2025,cathode,sigma,$\sigma$,0.008,S/cm,L,[S2] 0.8 S/m. Carbon-coated LFP.
+LFP-FC4680-LIU2025,cathode,eps_e,$\varepsilon_e$,0.331,-,D,"CELL-SPECIFIC, and TRIANGULATED -- see byd_triangulate.
+    Two independent routes to this number disagreed: the mass closure gave 0.419 and the measured areal capacity gave 0.331. The disagreement was not about the electrode. The mass route needs the can wall thickness, which [S4] do not report and which was being assumed at 0.50 mm, inherited from the NMC cell. Adding the volume closure -- the wound roll must fit the bore -- makes the system square in three unknowns (porosity, can wall, separator) and it has a unique solution. Across every plausible perturbation of the inputs the porosity stays in 0.29-0.37 and never reaches 0.419. [S2]'s 18650 has 0.204; transferring that would model their cell in our can."
+LFP-FC4680-LIU2025,cathode,eps_s_explicit,$\varepsilon_s$,0.609,-,D,1 - porosity - 6 % binder/carbon.
+LFP-FC4680-LIU2025,cathode,rs,$r_s$,0.49999999999999994,um,L,"[S2] 500 nm. LFP particles are an order of magnitude smaller than NMC's, which is how the chemistry compensates for its low conductivity."
+LFP-FC4680-LIU2025,cathode,cs_max,"$c_{s,\max}$",0.0212,mol/cm^3,L,[S2] 21200 mol/m^3. Theoretical LiFePO4 is 22806; [S2] use a practical value reflecting inactive material.
+LFP-FC4680-LIU2025,cathode,theta0,$\theta_0$,0.0875,-,L,"[S2] minimum stoichiometry: the fully charged state. With the anode value it gives OCV(100 %) = 3.649 V, consistent with the test protocol's full charge (CC to 3.65 V, CV to C/20)."
+LFP-FC4680-LIU2025,cathode,theta_max,$\theta_{\max}$,0.95038,-,L,"[S2] maximum stoichiometry, 0.950. TRANSFERRED, not calibrated -- unlike the NMC cell, whose window was narrowed to match its measured capacity. Calibration was attempted here and is UNREACHABLE: closing the gap would need the window past 1.0. The triangulation resolved it instead, through the porosity."
+LFP-FC4680-LIU2025,cathode,Ds,$D_s$,5.01649924e-13,cm^2/s,E,"Calibrated: 0.73 (95 % interval 0.48 to 1.22) x the transferred [S2] 6.87e-17 m^2/s, i.e. 5.02e-17 m^2/s, tau_c = r_s^2/D_s = 4980 s. EFFECTIVE, NOT A DIFFUSIVITY: LiFePO4 discharges through a moving phase boundary, and this number absorbs that kinetics into a Fickian form. No physical meaning is claimed for it; see the module docstring."
+LFP-FC4680-LIU2025,cathode,m_ref,$m_{\mathrm{ref}}$,0.014012189446469895,(A/cm^2)(cm^3/mol)^1.5,L,"[S2] BPX reaction rate constant 9.736e-7 mol/m^2/s, converted by m_ref = k F / (cs_max sqrt(ce0)); see _k_to_mref."
+LFP-FC4680-LIU2025,cathode,alpha_a,$\alpha_a$,0.5,-,L,Symmetric.
+LFP-FC4680-LIU2025,cathode,alpha_c,$\alpha_c$,0.5,-,L,Symmetric.
+LFP-FC4680-LIU2025,cathode,Eact_i0,"$E_{a,i_0}$",35000.0,J/mol,L,[S2] 35 kJ/mol. Measured by [S2] and checkable by lab test T3/T4.
+LFP-FC4680-LIU2025,cathode,Eact_Ds,"$E_{a,D_s}$",22600.0,J/mol,E,"Calibrated, 95 % interval 4 to 38 kJ/mol. With the transferred [S2] 80 kJ/mol no single diffusivity places the knee at both rates."
+LFP-FC4680-LIU2025,cathode,dUdT,$\partial U/\partial T$,-2.754158928217821e-05,V/K,L,"[S2] 21-point table, averaged over the window."
+LFP-FC4680-LIU2025,Al,L,$L_{\mathrm{Al}}/2$,5.0,um,M,[S4] ~10 um.
+LFP-FC4680-LIU2025,Al,rho,$\rho$,2.7,g/cm^3,L,Pure aluminium.
+LFP-FC4680-LIU2025,Al,cp,$c_p$,0.9,J/g/K,L,Pure aluminium.
+LFP-FC4680-LIU2025,Al,lam,$\lambda$,2.37,W/cm/K,L,Pure aluminium.
+LFP-FC4680-LIU2025,Al,sigma,$\sigma$,377000.0,S/cm,L,Pure aluminium.
+LFP-FC4680-LIU2025,cell,ce0,"$c_{e,0}$",0.001,mol/cm^3,L,[S2] 1000 mol/m^3.
+LFP-FC4680-LIU2025,cell,t_plus,$t_+^0$,0.259,-,L,"[S2] 0.259. The NMC set carries 0.2594 from [S1] -- the same number to three figures, as expected for the same electrolyte family."
+LFP-FC4680-LIU2025,cell,dlnf_dlnce,$\mathrm{d}\ln f/\mathrm{d}\ln c_e$,0.0,-,L,"Thermodynamic factor of 1, as [S1]. [S2] do not report it."
+LFP-FC4680-LIU2025,cell,Eact_De,"$E_{a,D_e}$",17100.0,J/mol,L,"[S2] 17.1 kJ/mol. This was [E] in the NMC set -- an estimate for want of a source. [S2] supply it, so it is [L] here."
+LFP-FC4680-LIU2025,cell,Eact_kap,"$E_{a,\kappa}$",17100.0,J/mol,L,[S2] 17.1 kJ/mol.
+LFP-FC4680-LIU2025,cell,T0,$T_0$,298.15,K,M,25 C.
+LFP-FC4680-LIU2025,cell,Ta,$T_a$,298.15,K,M,25 C ambient.
+LFP-FC4680-LIU2025,cell,V_cut,$V_{\mathrm{cut}}$,2.0,V,M,"[S4], [S5]. LFP cut-off, not NMC's 2.5."
+LFP-FC4680-LIU2025,format,winding length H,,537.0,cm,M,[S4] 5370 mm cathode. The unrolled winding coordinate.
+LFP-FC4680-LIU2025,format,electrode height,,6.9,cm,M,[S4] 69 mm cathode; the anode is 71 mm.
+LFP-FC4680-LIU2025,format,jelly-roll height,,7.1,cm,M,"[S4] anode roll height, 71 mm -- the taller of the two."
+LFP-FC4680-LIU2025,format,model depth,,13.8,cm,D,"2 x electrode height, because the electrode is coated on BOTH faces and the model resolves one half-stack."
+LFP-FC4680-LIU2025,format,Cu foil thickness (full),,0.001,cm,M,"[S4] ~10 um. The model resolves one half-stack about the foil centreline, so the Layer below carries half of this."
+LFP-FC4680-LIU2025,format,Al foil thickness (full),,0.001,cm,M,[S4] ~10 um.
+LFP-FC4680-LIU2025,format,cathode coating thickness,,0.006999999999999999,cm,D,"CELL-SPECIFIC. Derived from [S4]'s ~150 um through-sheet measurement less the 10 um Al foil, halved: 70 um per side. [S2]'s 18650 has 64.3 um -- close, but this cell's value is measured and is used."
+LFP-FC4680-LIU2025,format,anode coating thickness,,0.00545,cm,M,"CELL-SPECIFIC. [S4] ~125 um through-sheet less 10 um Cu, halved: 54.5 um per side. [S2]'s 18650 has 44.4 um."
+LFP-FC4680-LIU2025,format,separator thickness,,0.001373,cm,D,"TRIANGULATED, not assumed -- see byd_triangulate. [S4] do not report it, and it cannot be taken from [S2] (20 um) because at that thickness the wound roll does not fit inside the can. It is determined instead by the mass, capacity and volume closures solved simultaneously, which give 13.7 um. Superseded values: 12 um assumed by analogy with the NMC cell, and [S2]'s 20 um. revision of byd_parts assumed 12 um by analogy with the NMC cell's LG M50 separator; [S2]'s value is for an LFP cell and is preferred. The winding-period closure in byd_parts must be re-run against this value."
+LFP-FC4680-LIU2025,format,jelly-roll core radius,,0.316,cm,M,"[S4] hexagonal mandrel, 2.5 mm side with a 0.66 mm wall."
+LFP-FC4680-LIU2025,format,jelly-roll outer radius,,2.273173595147784,cm,D,"Archimedean spiral closure. After triangulation this EQUALS the can bore by construction, because the volume closure was one of the three equations solved. It is therefore not an independent check for this cell, unlike the NMC cell, where the difference is 1.3 %."
+LFP-FC4680-LIU2025,format,full winding period,,0.029646,cm,D,"Sum of the triangulated layer stack, doubled."
+LFP-FC4680-LIU2025,format,can-surface heat transfer coefficient,,0.00222,W/cm^2/K,D,"22.2 W/m^2/K over the whole can: hA = 0.334 W/K of the bench fixture (fan chamber, toggle clamp), from the energy balance over the 1C and the 2C cycle including the heat of the contacts. A property of that fixture, not of the cell."
+LFP-FC4680-LIU2025,format,hardware series resistance,,0.0005,ohm,E,"Terminal and weld contacts, in the voltage path."
+LFP-FC4680-LIU2025,format,"holder contact resistance, heat only",,0.0,ohm,E,"Heat I^2 R_c in the can node, not in the voltage. With the contact heat included in the energy balance of the fixture the calibration gives zero; upper limit of the 95 % interval 2.5 mOhm. A property of the bench clamp."
+LFP-FC4680-LIU2025,format,"electrolyte transport in both electrodes, factor f_e",,1.0,-,L,Bruggeman relation; not calibrated for this cell.
+LFP-FC4680-LIU2025,correlation,$U_+(\theta)$,$U_+(\theta)$,3.7366643607113446,V,L,"[S2] LiFePO4 OCP. Plateau slope 0.015 V per unit stoichiometry, about 60x flatter than NMC811."
+LFP-FC4680-LIU2025,correlation,$U_-(\theta)$,$U_-(\theta)$,0.08810321067760185,V,L,[S2] graphite OCP.
+LFP-FC4680-LIU2025,correlation,$\kappa(c_e)$,$\kappa(c_e)$,0.009487000000000006,S/cm,L,"[S3] Nyman, as the NMC set: the same carbonate electrolyte."
+LFP-FC4680-LIU2025,correlation,$D_e(c_e)$,$D_e(c_e)$,1.7694000000000006e-06,cm^2/s,L,"[S3] Nyman, as the NMC set."
+LFP-FC4680-LIU2025,cathode,"end-of-lithiation term, width w",$w$,0.2024,-,E,"Calibrated, 95 % interval 0.15 to 0.26. Empirical description of the spread of the end of lithiation over the electrode, with A = 1.4 V from the transferred fit at theta = 1."
+LFP-FC4680-LIU2025,cathode,"end-of-lithiation term, exponent n",$n$,4.0,-,E,Fixed. The data determine w and n only as a pair.
 NMC-4680-ANK2023,thermal network,G_roll_to_disk_neg,G_roll_to_disk_neg,2101.25,W/K,D,lumped component model
 NMC-4680-ANK2023,thermal network,G_roll_to_disk_pos,G_roll_to_disk_pos,1030.42,W/K,D,lumped component model
 NMC-4680-ANK2023,thermal network,G_disk_neg_to_can,G_disk_neg_to_can,8.18322,W/K,D,lumped component model

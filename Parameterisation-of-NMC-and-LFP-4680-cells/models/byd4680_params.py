@@ -2,6 +2,17 @@
 
     python byd4680_params.py            # provenance report and derived metrics
 
+VERSION 1.3 (29 Dec 2026, revised paper)
+---------------------------------------
+Three parameters are calibrated on the 1C and 2C discharges of cell c1
+(calibration/calibrate_lfp.py), with 95 % intervals: the factor on the
+transferred cathode diffusivity, 0.73 (0.48 to 1.22), its activation energy,
+22.6 kJ/mol (4 to 38), and the width of the end-of-lithiation term, 0.202
+(0.15 to 0.26). The energy balance that gives the conductance of the bench
+fixture now includes the heat of the contacts. The contact resistance then goes
+to zero, and the anode stoichiometry stays at its transferred value. Version 1.2
+(1 Oct 2026) had six calibrated values and a contact resistance of 1.34 mOhm.
+
 WHAT THIS IS
 ------------
 The electrochemical half of the LFP cell's parameter set, assembled to the same
@@ -90,7 +101,7 @@ import numpy as np
 
 import byd_parts as BP
 import byd_stack as BS
-from gw2d import ANODE, CATHODE, CC_NEG, CC_POS, SEP, Layer, Params
+from gw2d import ANODE, CATHODE, CC_NEG, CC_POS, SEP, GuWang2D, Layer, Params
 from gw4680 import De_nyman2008, kappa_nyman2008
 
 UM = 1.0e-4                      # cm per micron
@@ -205,21 +216,21 @@ ocp_graphite_aboutenergy = _window_guard(ocp_graphite_raw, 0.0016261, 0.82258)
 
 
 # ---------------------------------------------------------------------------
-#  END-OF-LITHIATION DROP (calibrated, paper 1 v2 Section 5.2, 1 Oct 2026)
+#  END-OF-LITHIATION TERM (calibrated; paper, Equation 15 and Section 3.3)
 #
 #  The guard above extrapolates the [S2] fit flat beyond theta = 0.950 and so
 #  removes the drop that ends the discharge of LiFePO4 (the raw fit falls from
 #  3.39 V at 0.95 to 1.94 V at 1.0). With the guard alone the model ended the
 #  discharge on the anode and missed the 2C knee and peak of the bench test.
 #  The drop is restored as a smooth term -A ((theta - 1 + w)/w)^n for
-#  theta > 1 - w, with A = 1.4 V fixed by the fit's value at theta = 1 and the
-#  width w and exponent n calibrated on the bench test. An effective
-#  description [E] of a drop whose shape, in a real electrode, follows from the
-#  distribution of particle states.
+#  theta > 1 - w, with A = 1.4 V fixed by the fit's value at theta = 1. The
+#  width w is calibrated on the bench test (95 % interval 0.15 to 0.26). The
+#  data determine w and the exponent n only as a pair, so n is fixed at 4. An
+#  effective description [E]; an exponential term describes the data equally well.
 # ---------------------------------------------------------------------------
 OCP_DROP_A = 1.4          # V   [D] the raw fit's drop between theta 0.95 and 1
-OCP_DROP_W = 0.131        # -   [E] calibrated 1 Oct 2026
-OCP_DROP_N = 2.58         # -   [E] calibrated 1 Oct 2026
+OCP_DROP_W = 0.2024       # -   [E] calibrated
+OCP_DROP_N = 4.0          # -   [E] fixed
 
 
 def _with_drop(fn, A=OCP_DROP_A, w=OCP_DROP_W, n=OCP_DROP_N):
@@ -375,20 +386,20 @@ EACT_KAP = _p("Eact_kap", "L", 17.1e3, "J/mol", "[S2] 17.1 kJ/mol.")
 V_CUT = _p("V_cut", "M", 2.0, "V", "[S4], [S5]. LFP cut-off, not NMC's 2.5.")
 T0 = _p("T0", "M", 298.15, "K", "25 C.")
 TA = _p("Ta", "M", 298.15, "K", "25 C ambient.")
-H_CAN = _p("can-surface heat transfer coefficient", "M", 22.4e-4, "W/cm^2/K",
-           "22.4 W/m^2/K over the whole can: hA = 0.337 W/K measured in the "
-           "bench fixture (fan chamber, toggle clamp) from the energy balance "
-           "over a full 1C cycle, bench test of 29 Sep 2026 (paper 1 Section "
-           "5.2). A property of that fixture; the still-air estimate used "
-           "before the test was 10 W/m^2/K.")
+H_CAN = _p("can-surface heat transfer coefficient", "D", 22.2e-4, "W/cm^2/K",
+           "22.2 W/m^2/K over the whole can: hA = 0.334 W/K of the bench "
+           "fixture (fan chamber, toggle clamp), from the energy balance over "
+           "the 1C and the 2C cycle including the heat of the contacts. A "
+           "property of that fixture, not of the cell.")
 R_HARDWARE = _p("hardware series resistance", "E", 0.5e-3, "ohm",
                 "Terminal and weld contacts, in the voltage path.")
-R_CONTACT_HEAT = _p("holder contact resistance, heat only", "E", 1.34e-3, "ohm",
-                    "I^2 R_c at the can node, outside the voltage path; "
-                    "calibrated on the bench test (paper 1 Section 5.2, "
-                    "1 Oct 2026). A property of the bench clamp (four spring "
-                    "contacts and one pointed contact), not of the cell; zero "
-                    "in the plain parameter set.")
+R_CONTACT_HEAT = _p("holder contact resistance, heat only", "E", 0.0, "ohm",
+                    "Heat I^2 R_c in the can node, not in the voltage. With the "
+                    "contact heat included in the energy balance of the fixture "
+                    "the calibration gives zero; upper limit of the 95 % "
+                    "interval 2.5 mOhm. A property of the bench clamp.")
+F_E = _p("electrolyte transport in both electrodes, factor f_e", "L", 1.0, "-",
+         "Bruggeman relation; not calibrated for this cell.")
 
 # ---------------------------------------------------------------------------
 #  CALIBRATED UTILISATION WINDOW
@@ -409,11 +420,9 @@ THETA0_POS = _p("cathode theta0", "L", 0.0875, "-",
                 "[S2] minimum stoichiometry: the fully charged state. With the "
                 "anode value it gives OCV(100 %) = 3.649 V, consistent with "
                 "the test protocol's full charge (CC to 3.65 V, CV to C/20).")
-THETA0_NEG = _p("anode theta0", "E", 0.796, "-",
-                "Calibrated on the bench test (paper 1 Section 5.2, 1 Oct "
-                "2026); corresponds to a loss of cyclable lithium relative to "
-                "the transferred window. [S2] maximum stoichiometry, the "
-                "transferred value, was 0.82258.")
+THETA0_NEG = _p("anode theta0", "L", 0.82258, "-",
+                "[S2] maximum stoichiometry. A calibration ends at this upper "
+                "limit of the range, so the transferred value is kept.")
 THETA_MIN_NEG = _p("anode theta_min", "L", 0.0016261, "-", "[S2].")
 
 CS_MAX_POS = _p("cathode cs_max", "L", 21200e-6, "mol/cm^3",
@@ -431,13 +440,13 @@ RS_POS = _p("cathode particle radius", "L", 5.0e-7 * 100, "cm",
             "conductivity.")
 RS_NEG = _p("anode particle radius", "L", 4.8e-6 * 100, "cm", "[S2] 4.8 um.")
 
-DS_POS = _p("cathode Ds", "E", 6.873e-17 * 0.767 * 1e4, "cm^2/s",
-            "Calibrated on the bench test (paper 1 Section 5.2, 1 Oct 2026): "
-            "0.767 x the transferred [S2] 6.873e-17 m^2/s, i.e. 5.27e-17 "
-            "m^2/s, tau_c = r_s^2/D_s = 4740 s. EFFECTIVE, NOT A "
-            "DIFFUSIVITY: LiFePO4 discharges through a moving phase boundary, "
-            "and this number absorbs that kinetics into a Fickian form. No "
-            "physical meaning is claimed for it; see the module docstring.")
+DS_POS = _p("cathode Ds", "E", 6.8738e-17 * 0.7298 * 1e4, "cm^2/s",
+            "Calibrated: 0.73 (95 % interval 0.48 to 1.22) x the transferred "
+            "[S2] 6.87e-17 m^2/s, i.e. 5.02e-17 m^2/s, tau_c = r_s^2/D_s = "
+            "4980 s. EFFECTIVE, NOT A DIFFUSIVITY: LiFePO4 discharges through "
+            "a moving phase boundary, and this number absorbs that kinetics "
+            "into a Fickian form. No physical meaning is claimed for it; see "
+            "the module docstring.")
 DS_NEG = _p("anode Ds", "L", 9.6e-15 * 1e4, "cm^2/s", "[S2] 9.6e-15 m^2/s.")
 
 # Stored as About:Energy report them -- BPX reaction rate constants in
@@ -451,19 +460,17 @@ M_REF_NEG = _p("anode m_ref", "L", 6.872e-6, "mol/m^2/s",
                "[S2] 6.872e-6 mol/m^2/s, same conversion.")
 
 EACT_I0_POS = _p("cathode Eact_i0", "L", 35.0e3, "J/mol",
-                 "[S2] 35 kJ/mol. [E] in the NMC set; measured here by "
+                 "[S2] 35 kJ/mol. Measured by "
                  "[S2] and checkable by lab test T3/T4.")
-EACT_DS_POS = _p("cathode Eact_Ds", "E", 18.8e3, "J/mol",
-                 "Calibrated on the bench test (paper 1 Section 5.2, 1 Oct "
-                 "2026): with the transferred [S2] 80 kJ/mol no single "
-                 "diffusivity places the knee at both rates.")
+EACT_DS_POS = _p("cathode Eact_Ds", "E", 22.6e3, "J/mol",
+                 "Calibrated, 95 % interval 4 to 38 kJ/mol. With the "
+                 "transferred [S2] 80 kJ/mol no single diffusivity places the "
+                 "knee at both rates.")
 EACT_I0_NEG = _p("anode Eact_i0", "L", 55.0e3, "J/mol", "[S2] 55 kJ/mol.")
 EACT_DS_NEG = _p("anode Eact_Ds", "L", 30.0e3, "J/mol", "[S2] 30 kJ/mol.")
 
 SIGMA_POS = _p("cathode sigma", "L", 0.8e-2, "S/cm",
-               "[S2] 0.8 S/m. Carbon-coated LFP; the NMC set's cathode is "
-               "0.18 S/m, so this electrode is the better conductor of the "
-               "two despite LFP's reputation.")
+               "[S2] 0.8 S/m. Carbon-coated LFP.")
 SIGMA_NEG = _p("anode sigma", "L", 7.46e-2, "S/cm", "[S2] 7.46 S/m.")
 
 
@@ -582,8 +589,11 @@ def layers_byd4680():
             Ds=DS_NEG, m_ref=_k_to_mref(M_REF_NEG, CS_MAX_NEG),
             alpha_a=0.5, alpha_c=0.5,
             Eact_i0=EACT_I0_NEG, Eact_Ds=EACT_DS_NEG,
+            # average over the window of version 1.2, used in all runs of the
+            # paper; up to 0.823 it is 0.0331 instead of 0.0362 mV/K, which
+            # changes the temperatures by less than 0.1 K
             dUdT=float(np.mean(dudt_graphite(
-                np.linspace(THETA_MIN_NEG, THETA0_NEG, 101)))),
+                np.linspace(THETA_MIN_NEG, 0.79625, 101)))),
         ),
         Layer(name="separator", kind=SEP, L=T_SEP,
               rho=rho_s, cp=cp_s, lam=0.33e-2, eps_e=EPS_SEP,
@@ -597,7 +607,7 @@ def layers_byd4680():
             eps_s_explicit=1.0 - EPS_CATH - 0.06,
             rs=RS_POS, cs_max=CS_MAX_POS,
             theta0=THETA0_POS,
-            theta_max=0.95038,         # [L] [S2]; CALIBRATED below
+            theta_max=0.95038,         # [L] [S2]
             Ds=DS_POS, m_ref=_k_to_mref(M_REF_POS, CS_MAX_POS),
             alpha_a=0.5, alpha_c=0.5,
             Eact_i0=EACT_I0_POS, Eact_Ds=EACT_DS_POS,
@@ -626,7 +636,7 @@ def params_byd4680(C_rate=1.0, **kw) -> Params:
         # Smooth floor of 2e-4 cs_max on the concentration factors of the
         # exchange-current density (gw2d.Params.kin_reg): numerical, lets the
         # solver follow the voltage below the knee to 2.0 V; no effect above
-        # the knee (paper 1 v2 Section 5.2, change (d)).
+        # the knee (Supplementary Material, Section S6).
         kin_reg=2e-4,
         R_series=BP.can_wall_resistance() + BP.build().R_collect_mean
                  + R_HARDWARE,
@@ -653,6 +663,32 @@ def params_byd4680(C_rate=1.0, **kw) -> Params:
     )
     for k, v in kw.items():
         setattr(p, k, v)
+    return p
+
+
+# Bench fixture of cell c1 (paper, Section 3.3): conductance from the energy
+# balance over the 1C and the 2C cycle, heat capacity of the cell from the
+# measured cooling time constant of 935 s, effective ambient of the test.
+HA_BENCH = 0.334            # W/K
+C_CELL_BENCH = 273.0        # J/K
+T_AMBIENT_BENCH = 23.2      # degC
+
+
+def params_byd4680_bench(C_rate=1.0, hA=HA_BENCH, C_cell=C_CELL_BENCH, T_amb_C=T_AMBIENT_BENCH, nx=(1, 20, 8, 20, 1),
+                         **kw) -> Params:
+    """The model of the bench test: DFN with the two-node balance, the roll with the heat
+    capacity of its layers, the can node with the rest of the cell, hA on the can node, and
+    the heat of the series resistance divided between the roll and the can. `nx`: control
+    volumes per layer of the model that will use these parameters."""
+    r = BP.CAN_OD / 2.0
+    area = 2.0 * np.pi * r * BP.CAN_H + 2.0 * np.pi * r ** 2                # cm^2
+    T = T_amb_C + 273.15
+    p = params_byd4680(C_rate=C_rate, two_node=True, two_node_A_ext=area,
+                       particle_closure="quartic", heat_ocp="mean", T0=T, Ta=T,
+                       h_can=hA / area, series_heat=True,
+                       series_R_roll=BP.build().R_collect_mean, R_heat_only=R_CONTACT_HEAT, **kw)
+    m = GuWang2D(p, nx_per_layer=nx, ny=1)
+    p.two_node_C_can = C_cell - float((m.rho_cp * m.m.V).sum())
     return p
 
 
@@ -830,8 +866,8 @@ _open("format", "hardware series resistance",
       "estimated")
 
 # --- open for the NMC cell only ---------------------------------------------
-_open("cathode", "theta_max", "NMC: windows calibrated to the cut-off voltages "
-                              "and the C/20 capacity; C/3 is the check. LFP: "
+_open("cathode", "theta_max", "NMC: windows from the fit of the C/20 curves; "
+                              "C/3 is the check. LFP: "
                               "transferred, "
                               "and its capacity closure was consumed by the "
                               "triangulation -- neither cell offers capacity "
@@ -850,9 +886,7 @@ _open("cathode", "cs_max", "NMC mixes two Chen2020 variants -- measured for "
 # red mark. See _k_to_mref.
 _open("cathode", "Ds", "LFP: an EFFECTIVE quantity absorbing two-phase "
                        "kinetics into a Fickian form; not a diffusivity. "
-                       "NMC: set through the diffusion time r_s^2/D_s = 700 s, "
-                       "which the measured heat and DC resistance bound from "
-                       "above only (about 1400 s)")
+                       "NMC: calibrated through the diffusion time r_s^2/D_s")
 
 # Rows whose registry entry is in the SOURCE's units, not the solver's. The
 # registry gives them their tag and their note; the layer gives them their
@@ -1005,7 +1039,7 @@ _p("jelly-roll outer radius", "D", _roll_outer_radius(), "cm",
    "Archimedean spiral closure. After triangulation this EQUALS the can bore "
    "by construction, because the volume closure was one of the three "
    "equations solved. It is therefore not an independent check for this cell, "
-   "unlike the NMC cell where it leaves an 8.8 % residual.")
+   "unlike the NMC cell, where the difference is 1.3 %.")
 
 
 
@@ -1029,7 +1063,8 @@ def _convert(v, frm, to):
 
 
 def parameter_rows():
-    """[D] All 78 rows, aligned one-to-one with gw4680.parameter_rows().
+    """[D] All 80 common rows, aligned one-to-one with gw4680.parameter_rows().
+    The two rows that only this cell has are in lithiation_rows().
 
     Built by walking the same Params and Layer objects the NMC registry walks,
     so the two tables cannot drift out of alignment: if a row exists for one
@@ -1113,6 +1148,22 @@ def parameter_rows():
     return rows
 
 
+def lithiation_rows():
+    """[E] The end-of-lithiation term of the cathode potential, which only the
+    LFP set has: -A ((theta - 1 + w)/w)^n for theta > 1 - w, A = 1.4 V."""
+    row = lambda field, symbol, value, note: dict(
+        group="cathode", symbol=symbol, field=field, value=value, unit="-",
+        tag="E", note=note, open=None)
+    return [
+        row("end-of-lithiation term, width w", "$w$", OCP_DROP_W,
+            "Calibrated, 95 % interval 0.15 to 0.26. Empirical description of "
+            "the spread of the end of lithiation over the electrode, with "
+            "A = 1.4 V from the transferred fit at theta = 1."),
+        row("end-of-lithiation term, exponent n", "$n$", OCP_DROP_N,
+            "Fixed. The data determine w and n only as a pair."),
+    ]
+
+
 def main():
     print("=" * 74)
     print("BYD FC4680 -- LFP/graphite parameter set")
@@ -1160,7 +1211,8 @@ def main():
         print("  See capacity_closure.__doc__ for the three candidate causes;")
         print("  lab test T1 removes one of them.")
     else:
-        print(f"  theta_max calibrated: {tm:.4f}")
+        print(f"  theta_max that would give the measured capacity: {tm:.4f}"
+              " (not used)")
 
 
 if __name__ == "__main__":

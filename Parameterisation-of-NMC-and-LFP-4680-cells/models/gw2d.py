@@ -123,6 +123,9 @@ class Layer:
     eps_e: float = 0.0
     eps_p: float = 0.0
     eps_f: float = 0.0
+    # Factor on the Bruggeman transport efficiency eps_e^1.5 of the electrolyte
+    # (diffusivity and conductivity). 1 = Bruggeman relation.
+    f_e: float = 1.0
     rs: float = 0.0          # cm
     cs_max: float = 0.0      # mol/cm^3
     theta0: float = 0.0
@@ -618,6 +621,7 @@ class GuWang2D:
         tile = lambda a: np.tile(a, (ny, 1))
 
         self.eps_e = tile(col("eps_e"))
+        self.f_e = tile(col("f_e"))
         self.eps_s = tile(col("eps_s"))
         self.a_s = tile(col("a_s"))
         self.a_s_safe = np.where(self.a_s > 0, self.a_s, 1.0)
@@ -948,8 +952,8 @@ class GuWang2D:
     def _properties(self, ce, T):
         p = self.p
         Tp = T if p.coupled else np.full_like(T, T_REF)
-        De_eff = arrhenius(p.De_of(ce), p.Eact_De, Tp) * self.eps_e ** 1.5  # Eqs. 11, 26
-        kap_eff = arrhenius(p.kappa_of(ce), p.Eact_kap, Tp) * self.eps_e ** 1.5
+        De_eff = arrhenius(p.De_of(ce), p.Eact_De, Tp) * self.eps_e ** 1.5 * self.f_e  # Eqs. 11, 26
+        kap_eff = arrhenius(p.kappa_of(ce), p.Eact_kap, Tp) * self.eps_e ** 1.5 * self.f_e
         kapD_mag = (2.0 * R_GAS * T * kap_eff / F_FARADAY
                     * (1.0 - p.t_plus) * (1.0 + p.dlnf_dlnce))          # Eq. 18, |.|
         Ds = arrhenius(self.Ds_ref, self.Eact_Ds, Tp)
